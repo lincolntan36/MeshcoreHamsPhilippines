@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4G1IYM Operated Repeaters — MeshCore PH (915.075 MHz)</title>
+  <meta name="description" content="Directory of MeshCore community repeaters operated by 4G1IYM on the Philippines 915.075 MHz preset: 4G1IYM_Navotas, 4G1IYM_MalCal, 4G1IYM_PMCI, and 4G1IYM_CGC Caloocan." />
+  <style>
+    :root {
+      --bg: #0b1117;
+      --bg-elev: #111923;
+      --bg-card: #15202c;
+      --bg-soft: #1b2838;
+      --border: #243447;
+      --text: #e6edf3;
+      --text-muted: #93a4b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-2: #38bdf8;
+      --accent-2-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --nav-h: 64px;
+      --sidebar-w: 270px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f6;
+      --border: #d0d7de;
+      --text: #161d24;
+      --text-muted: #526171;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-2: #0284c7;
+      --accent-2-soft: rgba(2, 132, 199, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .nav-switcher {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .nav-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-pill:hover { color: var(--text); text-decoration: none; }
+    .nav-pill.active {
+      background: var(--accent);
+      color: #052e1f;
+    }
+    .icon-btn {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent-2); }
+    .mobile-menu-btn { display: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #052e1f;
+    }
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent-2); }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 28px;
+      padding: 28px 20px 64px;
+    }
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 24px);
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .toc-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .toc-link:hover, .toc-link.active {
+      background: var(--bg-soft);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .sidebar-card, .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .sidebar-card p { margin: 0 0 12px; font-size: 0.84rem; color: var(--text-muted); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(310px, 86vw);
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+
+    main { min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+    .hero {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-soft));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.2; }
+    .lead { margin: 0 0 20px; color: var(--text-muted); font-size: 1rem; max-width: 72ch; }
+
+    section h2 { margin: 0 0 10px; font-size: 1.4rem; }
+    section > p { margin: 0 0 16px; color: var(--text-muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .search-input:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+
+    .repeater-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .repeater-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rep-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .rep-name {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .rep-area {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .status-pill.maintenance {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+    }
+    .spec-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0;
+    }
+    .spec-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .spec-item dt {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .spec-item dd {
+      margin: 3px 0 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .rep-notes {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .rep-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .rep-actions .btn { padding: 7px 12px; font-size: 0.82rem; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .preset-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .preset-box span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .preset-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .nav-switcher { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid, .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .repeater-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="icon-btn mobile-menu-btn" id="openDrawerBtn" aria-label="Open navigation">☰ Menu</button>
+      <a class="brand" href="index.html">
+        <span>MeshCore PH</span>
+        <span class="brand-badge">4G1IYM Nodes</span>
+      </a>
+    </div>
+    <nav class="nav-switcher" aria-label="Guide pages">
+      <a class="nav-pill" href="index.html">Idiot's Guide</a>
+      <a class="nav-pill" href="deep-dive.html">Deep Dive</a>
+      <a class="nav-pill active" href="repeaters.html">4G1IYM Repeaters</a>
+    </nav>
+    <div>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong>4G1IYM Repeater Directory</strong>
+      <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
+      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
+      <a class="btn btn-primary" style="justify-content:center;padding:8px;" href="repeaters.html">4G1IYM Repeaters</a>
+    </div>
+    <p class="toc-title">On This Page</p>
+    <ul class="toc-list" id="mobileToc"></ul>
+  </aside>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of contents">
+      <div>
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list" id="desktopToc">
+          <li><a class="toc-link" href="#overview">Network Overview</a></li>
+          <li><a class="toc-link" href="#directory">Operated Repeaters (4)</a></li>
+          <li><a class="toc-link" href="#summary-table">Quick Reference Table</a></li>
+          <li><a class="toc-link" href="#connect">How to Reach These Nodes</a></li>
+          <li><a class="toc-link" href="#operator-notes">Updating Node Specs</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h4>See How Hops Work</h4>
+        <p>Watch how companion radios, repeaters, room servers, and MeshBot relay messages across NCR &amp; Rizal.</p>
+        <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="deep-dive.html#demo">Open Signal-Hopping Map →</a>
+      </div>
+    </aside>
+
+    <main>
+      <div class="hero" id="overview">
+        <div class="eyebrow">📡 Operator Callsign: 4G1IYM • MeshCore Philippines</div>
+        <h1>4G1IYM Operated MeshCore Repeaters</h1>
+        <p class="lead">
+          Dedicated MeshCore relay infrastructure operated by <strong>4G1IYM</strong> serving the CAMANAVA and Northern Metro Manila corridor on the Philippines 915.075 MHz LoRa preset. All repeaters below forward companion traffic without requiring internet or cellular connectivity.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a class="btn btn-primary" href="#directory">Browse Repeaters ↓</a>
+          <a class="btn btn-secondary" href="deep-dive.html#repeater-cli">Open Repeater CLI Generator →</a>
+          <a class="btn btn-secondary" href="deep-dive.html#demo">Signal-Hopping Visualizer →</a>
+        </div>
+      </div>
+
+      <section aria-label="Network summary metrics">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Operated Nodes</div>
+            <div class="kpi-val" id="kpiCount">4</div>
+            <div class="kpi-sub">Dedicated MeshCore repeaters</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Operator</div>
+            <div class="kpi-val">4G1IYM</div>
+            <div class="kpi-sub">Amateur radio &amp; mesh ops</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">RF Preset</div>
+            <div class="kpi-val">915.075 MHz</div>
+            <div class="kpi-sub">SF9 · BW 125 kHz · CR 4/5</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Primary Footprint</div>
+            <div class="kpi-val">CAMANAVA</div>
+            <div class="kpi-sub">Navotas · Malabon · Caloocan</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="directory">
+        <h2>Operated Repeaters</h2>
+        <p>Filter by callsign, area, or role. Click <strong>Copy Name</strong> to grab the exact node identifier for contact lists, path pins, or MeshCore CLI commands.</p>
+
+        <div class="toolbar">
+          <input class="search-input" id="repeaterSearch" type="search" placeholder="Filter repeaters (e.g., Navotas, MalCal, PMCI, Caloocan)..." aria-label="Filter repeaters" />
+          <button class="btn btn-secondary" id="copyAllBtn" type="button">📋 Copy All 4 Names</button>
+        </div>
+
+        <div class="repeater-grid" id="repeaterGrid"></div>
+      </section>
+
+      <section id="summary-table">
+        <h2>Quick Reference Table</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Repeater Name</th>
+                <th>Area / Site</th>
+                <th>Role</th>
+                <th>Preset</th>
+                <th>Public Key Prefix</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="repeaterTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="connect">
+        <h2>How to Reach 4G1IYM Repeaters</h2>
+        <div class="card">
+          <div class="preset-grid">
+            <div class="preset-box"><span>Frequency</span><strong>915.075 MHz</strong></div>
+            <div class="preset-box"><span>Bandwidth</span><strong>125 kHz</strong></div>
+            <div class="preset-box"><span>Spreading Factor</span><strong>SF9</strong></div>
+            <div class="preset-box"><span>Coding Rate</span><strong>CR 4/5 (5)</strong></div>
+          </div>
+          <ol style="margin:0;padding-left:20px;color:var(--text-muted);">
+            <li>Match the <strong>Philippines 915.075 MHz</strong> radio settings above on your MeshCore Companion firmware.</li>
+            <li>Send a <strong>Zero-Hop Advert</strong> from an elevated spot or window to see which <code>4G1IYM_*</code> repeater replies directly.</li>
+            <li>When sending private direct messages, MeshCore will automatically discover a path through reachable repeaters and return an end-to-end ACK upon radio delivery.</li>
+            <li>New to MeshCore? Review the <a href="index.html#setup">15-Minute Setup walkthrough</a> or test routing behavior in the <a href="deep-dive.html#demo">Signal-Hopping Visualizer</a>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="operator-notes">
+        <h2>Operator Maintenance Note</h2>
+        <div class="card">
+          <p style="margin:0;color:var(--text-muted);">
+            All four repeater cards and the summary table above are generated dynamically from the <code>REPEATERS</code> array inside <code>repeaters.html</code>. To add real public-key prefixes (2-byte path hashes), hardware board types, antenna heights, solar battery sizes, or status updates, edit those fields directly in the <code>&lt;script&gt;</code> block—no HTML layout changes needed.
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        <span>4G1IYM Operated MeshCore Repeaters • Philippines 915.075 MHz</span>
+        <span><a href="index.html">Idiot's Guide</a> • <a href="deep-dive.html">Engineering Deep Dive</a> • <a href="deep-dive.html#demo">Signal-Hopping Map</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Edit your repeater details here — cards and summary table update automatically.
+      const REPEATERS = [
+        {
+          name: "4G1IYM_Navotas",
+          area: "Navotas City (Coastal / CAMANAVA)",
+          role: "Dedicated MeshCore Repeater",
+          preset: "915.075 MHz · SF9 / 125 kHz / CR 4/5",
+          keyPrefix: "TBD (update hex prefix)",
+          hardware: "Edit in repeaters.html",
+          power: "Edit in repeaters.html",
+          status: "Active",
+          notes: "Operated by 4G1IYM serving Navotas and surrounding coastal CAMANAVA paths."
+        },
+        {
+          name: "4G1IYM_MalCal",
+          area: "Malabon – Caloocan Corridor",
+          role: "Dedicated MeshCore Repeater",
+          preset: "915.075 MHz · SF9 / 125 kHz / CR 4/5",
+          keyPrefix: "TBD (update hex prefix)",
+          hardware: "Edit in repeaters.html",
+          power: "Edit in repeaters.html",
+          status: "Active",
+          notes: "Operated by 4G1IYM bridging Malabon and Caloocan companion coverage."
+        },
+        {
+          name: "4G1IYM_PMCI",
+          area: "PMCI Site",
+          role: "Dedicated MeshCore Repeater",
+          preset: "915.075 MHz · SF9 / 125 kHz / CR 4/5",
+          keyPrefix: "TBD (update hex prefix)",
+          hardware: "Edit in repeaters.html",
+          power: "Edit in repeaters.html",
+          status: "Active",
+          notes: "Operated by 4G1IYM providing relay coverage from the PMCI site."
+        },
+        {
+          name: "4G1IYM_CGC Caloocan",
+          area: "CGC Caloocan",
+          role: "Dedicated MeshCore Repeater",
+          preset: "915.075 MHz · SF9 / 125 kHz / CR 4/5",
+          keyPrefix: "TBD (update hex prefix)",
+          hardware: "Edit in repeaters.html",
+          power: "Edit in repeaters.html",
+          status: "Active",
+          notes: "Operated by 4G1IYM covering CGC Caloocan and adjacent northern NCR links."
+        }
+      ];
+
+      // Synced theme toggle (matches index.html & deep-dive.html)
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        localStorage.setItem("meshcore-ph-theme", theme);
+        localStorage.setItem("theme", theme);
+        themeBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      }
+      applyTheme(localStorage.getItem("meshcore-ph-theme") || localStorage.getItem("theme") || "dark");
+      themeBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Mobile drawer + TOC clone
+      const mobileToc = document.getElementById("mobileToc");
+      const desktopToc = document.getElementById("desktopToc");
+      if (mobileToc && desktopToc) mobileToc.innerHTML = desktopToc.innerHTML;
+      const drawer = document.getElementById("mobileDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      function setDrawer(open) {
+        drawer.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+      }
+      document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawer(false));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      mobileToc.addEventListener("click", (e) => { if (e.target.tagName === "A") setDrawer(false); });
+
+      // Scrollspy for TOC
+      const tocLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
+      const sections = tocLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      if ("IntersectionObserver" in window && sections.length) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(s => io.observe(s));
+      }
+
+      // Render cards + table
+      const grid = document.getElementById("repeaterGrid");
+      const tbody = document.getElementById("repeaterTableBody");
+      const searchInput = document.getElementById("repeaterSearch");
+      document.getElementById("kpiCount").textContent = String(REPEATERS.length);
+
+      function copyText(text, btn) {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "✓ Copied";
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        });
+      }
+
+      function render(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const items = REPEATERS.filter(r =>
+          !q || [r.name, r.area, r.role, r.notes, r.keyPrefix].join(" ").toLowerCase().includes(q)
+        );
+
+        grid.innerHTML = items.map((r) => `
+          <article class="repeater-card">
+            <div class="rep-head">
+              <div>
+                <h3 class="rep-name">${r.name}</h3>
+                <div class="rep-area">${r.area}</div>
+              </div>
+              <span class="status-pill ${r.status.toLowerCase() !== "active" ? "maintenance" : ""}">● ${r.status}</span>
+            </div>
+            <dl class="spec-list">
+              <div class="spec-item"><dt>Operator</dt><dd>4G1IYM</dd></div>
+              <div class="spec-item"><dt>RF Preset</dt><dd>${r.preset}</dd></div>
+              <div class="spec-item"><dt>Key Prefix / Hash</dt><dd><code>${r.keyPrefix}</code></dd></div>
+              <div class="spec-item"><dt>Hardware / Power</dt><dd>${r.hardware} · ${r.power}</dd></div>
+            </dl>
+            <p class="rep-notes">${r.notes}</p>
+            <div class="rep-actions">
+              <button class="btn btn-secondary copy-name-btn" type="button" data-copy="${r.name}">📋 Copy Name</button>
+              <a class="btn btn-secondary" href="deep-dive.html#repeater-cli">⚙️ CLI Generator →</a>
+            </div>
+          </article>
+        `).join("") || `<div class="card"><p style="margin:0;color:var(--text-muted);">No repeaters match "${filter}".</p></div>`;
+
+        tbody.innerHTML = items.map((r) => `
+          <tr>
+            <td><strong><code>${r.name}</code></strong></td>
+            <td>${r.area}</td>
+            <td>${r.role}</td>
+            <td>${r.preset}</td>
+            <td><code>${r.keyPrefix}</code></td>
+            <td><span class="status-pill ${r.status.toLowerCase() !== "active" ? "maintenance" : ""}">${r.status}</span></td>
+          </tr>
+        `).join("");
+
+        grid.querySelectorAll(".copy-name-btn").forEach((btn) => {
+          btn.addEventListener("click", () => copyText(btn.dataset.copy, btn));
+        });
+      }
+
+      searchInput.addEventListener("input", () => render(searchInput.value));
+      document.getElementById("copyAllBtn").addEventListener("click", (e) => {
+        copyText(REPEATERS.map(r => r.name).join("\n"), e.currentTarget);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

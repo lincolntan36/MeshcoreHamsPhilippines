@@ -400,6 +400,194 @@
       .nav-switcher { display: none; }
       .hero { padding: 22px; }
     }
+
+    /* Interactive MeshCore Signal-Hopping Diagram (adapted from APRSPH MESH #demo) */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .demo-panel {
+      min-width: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .demo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .demo-kicker, .demo-map-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .demo-map-scroll {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      border-radius: 14px;
+      background: #0d2336;
+      border: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+    .demo-map {
+      display: block;
+      width: 100%;
+      min-width: 610px;
+      aspect-ratio: 920 / 520;
+      height: auto;
+    }
+    .demo-map .map-spot { cursor: pointer; outline: none; }
+    .demo-map .map-spot .spot-ring { transition: fill .2s, stroke .2s, stroke-width .2s; }
+    .demo-map .map-spot:hover .spot-ring,
+    .demo-map .map-spot:focus .spot-ring { stroke: #fff; stroke-width: 3px; }
+    .demo-map .map-spot.is-visited .spot-ring { fill: #85f6cf; stroke: #e9fff9; }
+    .demo-map .map-spot.is-current .spot-ring { fill: #ffcf84; stroke: #fff3c4; stroke-width: 3.5px; }
+    .demo-map .companion-spot .spot-ring { stroke: #fff1c4; }
+    .demo-map .companion-spot.is-visited .spot-ring { fill: #ffd383; stroke: #fff4d5; }
+    .demo-map .hop-connector { stroke: #64879a; stroke-width: 2; stroke-dasharray: 4 9; fill: none; opacity: .54; }
+    .demo-map .hop-connector.is-active { stroke: #81f2cd; stroke-dasharray: none; stroke-width: 5; opacity: 1; }
+    .demo-map .hop-connector.is-complete { stroke: #76d9ce; stroke-dasharray: none; stroke-width: 3.5; opacity: .87; }
+    .demo-map .hop-connector.is-ack { stroke: #8dbdff; stroke-dasharray: none; stroke-width: 4; opacity: 1; }
+    .demo-map .hop-connector.is-flood { stroke: #f6ce75; stroke-dasharray: none; stroke-width: 3; opacity: .94; }
+    .demo-map .hop-connector.is-reply { stroke: #9fbaff; stroke-dasharray: none; stroke-width: 3.5; opacity: .95; }
+    .demo-map .wave-packet { fill: #ffda7a; stroke: #fff9df; stroke-width: 2; filter: url(#meshGlow); }
+    .demo-map .ack-packet { fill: #8fbeff !important; stroke: #eef6ff !important; }
+    .demo-map .reply-packet { fill: #9fbaff; stroke: #e7f1ff; }
+    .demo-map #demoPacket { fill: #ffda7a; stroke: #fff9de; stroke-width: 3; filter: url(#meshGlow); }
+    .demo-map #demoPacketHalo { fill: rgba(255, 212, 108, .18); stroke: #ffde95; stroke-width: 1; }
+    .demo-map-key {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .demo-map-key span { display: inline-flex; align-items: center; gap: 6px; }
+    .demo-map-key i { display: inline-block; height: 9px; width: 9px; border-radius: 50%; background: #65d4b5; }
+    .demo-map-key .independent { background: #8bbdea; }
+    .demo-map-key .planned { border: 1px dashed #8da2ad; background: transparent; }
+    .demo-map-key .endpoint { background: #ffcf84; border: 1px solid #e4ac49; border-radius: 2px; transform: rotate(45deg); }
+    .demo-map-key .room { background: #bb8dff; border: 1px solid #f3e8ff; }
+    .demo-caption { font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); margin: 8px 0 14px; }
+    .demo-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+    .demo-controls .demo-pick { display: flex; flex-direction: column; gap: 5px; min-width: 165px; flex: 1; }
+    .demo-controls label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .demo-controls select {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    .demo-route-pick[hidden], .demo-retry-pick[hidden] { display: none !important; }
+    .demo-retry-pick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-basis: 100%;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      cursor: pointer;
+    }
+    .demo-retry-pick input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .demo-buttons { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 4px; }
+    .demo-buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .demo-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 14px;
+      font-family: var(--font-mono);
+    }
+    .demo-progress-track { flex: 1; overflow: hidden; height: 8px; border-radius: 999px; background: var(--bg-soft); }
+    .demo-progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .25s ease;
+    }
+    .demo-status {
+      min-height: 92px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .demo-phase {
+      display: inline-block;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .demo-phase[data-mode="ack"], .demo-phase[data-mode="roomreturn"] {
+      color: var(--accent-2);
+      background: var(--accent-2-soft);
+      border-color: color-mix(in srgb, var(--accent-2) 40%, transparent);
+    }
+    .demo-phase[data-mode="retry"] {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+    }
+    .demo-phase[data-mode="room"], .demo-phase[data-mode="roomfetch"] {
+      color: var(--purple);
+      background: var(--purple-soft);
+      border-color: color-mix(in srgb, var(--purple) 40%, transparent);
+    }
+    .demo-status strong { display: block; font-size: 0.94rem; margin-bottom: 4px; }
+    .demo-status p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+    .demo-side { font-size: 0.88rem; }
+    .demo-side h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .demo-side p { color: var(--text-muted); margin: 0 0 11px; }
+    .demo-side strong { color: var(--text); }
+    .demo-side .note-card {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 12px;
+    }
+    .demo-side .note-card p { margin: 4px 0 0; font-size: 0.83rem; }
+    .demo-tip { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin-top: 14px !important; font-size: 0.83rem; }
+    @media (max-width: 1080px) { .demo-layout { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -412,8 +600,9 @@
       </a>
     </div>
     <nav class="nav-switcher" aria-label="Guide pages">
-      <a class="nav-pill" href="index.html">← Idiot's Guide</a>
+      <a class="nav-pill" href="index.html">Idiot's Guide</a>
       <a class="nav-pill active" href="deep-dive.html">Deep Dive</a>
+      <a class="nav-pill" href="repeaters.html">4G1IYM Repeaters</a>
     </nav>
     <div>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
@@ -426,9 +615,10 @@
       <strong>Deep Dive Navigation</strong>
       <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:18px;">
-      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="index.html">← Idiot's Guide</a>
-      <a class="btn btn-primary" style="flex:1;justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
+      <a class="btn btn-primary" style="justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
+      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="repeaters.html">4G1IYM Repeaters</a>
     </div>
     <p class="toc-title">Sections</p>
     <ul class="toc-list" id="mobileToc"></ul>
@@ -444,6 +634,7 @@
           <li><a class="toc-link" href="#rf-comparator">3. 915.075 MHz RF &amp; Airtime</a></li>
           <li><a class="toc-link" href="#repeater-cli">4. Repeater CLI Generator</a></li>
           <li><a class="toc-link" href="#solar-calc">5. Monsoon Solar Sizing</a></li>
+          <li><a class="toc-link" href="#demo">6. Signal-Hopping Map</a></li>
         </ul>
       </div>
       <div class="sidebar-card">
@@ -463,6 +654,8 @@
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <a class="btn btn-secondary" href="index.html">← Back to Idiot's Guide</a>
           <a class="btn btn-primary" href="#repeater-cli">Jump to CLI Generator ↓</a>
+          <a class="btn btn-secondary" href="#demo">Signal-Hopping Map ↓</a>
+          <a class="btn btn-secondary" href="repeaters.html">4G1IYM Repeaters →</a>
         </div>
       </div>
 
@@ -744,9 +937,182 @@
         </div>
       </section>
 
+
+      <!-- 6. Interactive Signal-Hopping Map (from APRSPH MESH #demo) -->
+      <section id="demo">
+        <h2>6. Interactive Signal-Hopping &amp; Routing Visualizer</h2>
+        <p>Explore several companion radios across Metro Manila and Rizal. Watch a public channel conversation spread through repeaters, a private direct message discover a path and return an ACK, a room server deliver stored posts, or MeshBot recover retained messages. Select any site dot on the schematic to inspect its role.</p>
+
+        <div class="demo-layout">
+          <div class="demo-panel">
+            <div class="demo-toolbar">
+              <span class="demo-kicker">Message exchange through signal hopping</span>
+              <span class="demo-map-label">Radio only · simulated</span>
+            </div>
+            <div class="demo-map-scroll" aria-label="Scrollable network schematic">
+              <svg class="demo-map" id="meshDemoMap" viewBox="0 0 920 520" role="img" aria-labelledby="meshDemoMapTitle meshDemoMapDescription" xmlns="http://www.w3.org/2000/svg">
+ <title id="meshDemoMapTitle">Interactive illustration of public channels, private direct messages, and room-server retrieval</title>
+ <desc id="meshDemoMapDescription">An illustrative network of APRSPH repeaters, independent community repeaters, a room server and companion user radios spread across Metro Manila and Rizal. Public channel mode shows a channel message and a reply spreading through reachable repeaters. Private mode shows first-contact discovery, then a more efficient direct path with an acknowledgment. Room mode shows posting to and retrieving from a room server. No actual radio messages are sent; all links and positions are illustrative.</desc>
+ <defs>
+   <pattern id="meshMapGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#d4f0fb" stroke-width=".6" opacity=".10" fill="none"></path></pattern>
+   <lineargradient id="meshMapBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d2237"></stop><stop offset=".55" stop-color="#17364b"></stop><stop offset="1" stop-color="#122f44"></stop></lineargradient>
+   <filter id="meshGlow"><fegaussianblur in="SourceGraphic" stdDeviation="2.6" result="blur"></fegaussianblur><femerge><femergenode in="blur"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter>
+ </defs>
+ <rect width="920" height="520" rx="16" fill="url(#meshMapBg)"></rect>
+ <rect width="920" height="520" rx="16" fill="url(#meshMapGrid)"></rect>
+ <path d="M0 65 C180 38 190 120 342 116 S588 55 720 88 S865 126 920 110 L920 520 L0 520Z" fill="#28445b" opacity=".35"></path>
+ <path d="M810 0 C779 100 836 180 798 280 C782 358 892 401 920 421" stroke="#4d8bb0" stroke-width="26" opacity=".16" fill="none"></path>
+ <path d="M127 0 C95 153 193 238 130 352 S81 444 61 520" stroke="#4d8bb0" stroke-width="18" opacity=".14" fill="none"></path>
+ <g fill="#8babc1" font-family="Arial,sans-serif" font-weight="800" font-size="18" letter-spacing="3" opacity=".23"><text x="230" y="265">NCR</text><text x="776" y="215">RIZAL</text></g>
+ <g aria-hidden="true" stroke="#3b657d" stroke-width="1.4" stroke-dasharray="6 10" fill="none" opacity=".57"><path d="M210 94 382 163 499 249 620 371"></path><path d="M424 92 526 129 702 258"></path><path d="M142 349 238 428 347 371 471 458"></path><path d="M765 334 831 440"></path></g>
+ <g id="meshHopLines"></g>
+ <g id="meshMapNodes"><g class="map-spot companion-spot" id="meshPin-sender" tabindex="0" role="button" data-mesh-info="sender" aria-label="Companion radio in Antipolo · show site details" transform="translate(765 334)">
+      <circle class="spot-halo" r="19" fill="#ffcf84" opacity=".11"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="-12" y="32" text-anchor="end" fill="#ffdf9d" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Companion · Antipolo</text></g><g class="map-spot" id="meshPin-antipolo" tabindex="0" role="button" data-mesh-info="antipolo" aria-label="APRSPH Antipolo 2 · show site details" transform="translate(702 258)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-18" y="-14" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">APRSPH Antipolo 2</text></g><g class="map-spot" id="meshPin-mountain" tabindex="0" role="button" data-mesh-info="mountain" aria-label="DX1R mountaintop · show site details" transform="translate(767 99)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-16" y="-17" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">DX1R mountaintop</text></g><g class="map-spot" id="meshPin-eastwood" tabindex="0" role="button" data-mesh-info="eastwood" aria-label="APRSPH Eastwood · show site details" transform="translate(499 249)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-12" y="-17" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">APRSPH Eastwood</text></g><g class="map-spot" id="meshPin-mandaluyong" tabindex="0" role="button" data-mesh-info="mandaluyong" aria-label="APRSPH Mandaluyong · show site details" transform="translate(347 371)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-11" y="-16" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">APRSPH Mandaluyong</text></g><g class="map-spot companion-spot" id="meshPin-recipient" tabindex="0" role="button" data-mesh-info="recipient" aria-label="Companion radio in Mandaluyong · show site details" transform="translate(238 428)">
+      <circle class="spot-halo" r="19" fill="#ffcf84" opacity=".11"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="-7" y="31" text-anchor="end" fill="#ffdf9d" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Companion · Mandaluyong</text></g><g class="map-spot" id="meshPin-newmanila" tabindex="0" role="button" data-mesh-info="newmanila" aria-label="APRSPH Loyola Heights · show site details" transform="translate(382 163)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-12" y="25" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">APRSPH Loyola Heights</text></g><g class="map-spot" id="meshPin-qc" tabindex="0" role="button" data-mesh-info="qc" aria-label="RRL 718 QC · show site details" transform="translate(424 92)">
+      <circle class="spot-halo" r="19" fill="#87bfe9" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#87bfe9" stroke="#e3f1ff" stroke-width="2"></circle>
+      <text x="12" y="-11" text-anchor="start" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">RRL 718 QC</text></g><g class="map-spot" id="meshPin-bgc" tabindex="0" role="button" data-mesh-info="bgc" aria-label="4G1IYM DLSU BGC · show site details" transform="translate(471 458)">
+      <circle class="spot-halo" r="19" fill="#87bfe9" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#87bfe9" stroke="#e3f1ff" stroke-width="2"></circle>
+      <text x="14" y="22" text-anchor="start" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">4G1IYM DLSU BGC</text></g><g class="map-spot" id="meshPin-binangonan" tabindex="0" role="button" data-mesh-info="binangonan" aria-label="APRSPH Binangonan · show site details" transform="translate(831 440)">
+      <circle class="spot-halo" r="19" fill="#69dbbc" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#69dbbc" stroke="#d8fff3" stroke-width="2"></circle>
+      <text x="-18" y="24" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">APRSPH Binangonan</text></g><g class="map-spot" id="meshPin-caloocan" tabindex="0" role="button" data-mesh-info="caloocan" aria-label="Caloocan · show site details" transform="translate(212 94)">
+      <circle class="spot-halo" r="19" fill="#87bfe9" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#87bfe9" stroke="#e3f1ff" stroke-width="2"></circle>
+      <text x="15" y="-13" text-anchor="start" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Caloocan</text></g><g class="map-spot" id="meshPin-project4" tabindex="0" role="button" data-mesh-info="project4" aria-label="Project 4 · show site details" transform="translate(526 129)">
+      <circle class="spot-halo" r="19" fill="#87bfe9" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#87bfe9" stroke="#e3f1ff" stroke-width="2"></circle>
+      <text x="14" y="-15" text-anchor="start" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Project 4</text></g><g class="map-spot" id="meshPin-marikina" tabindex="0" role="button" data-mesh-info="marikina" aria-label="Marikina · show site details" transform="translate(620 371)">
+      <circle class="spot-halo" r="19" fill="#87bfe9" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#87bfe9" stroke="#e3f1ff" stroke-width="2"></circle>
+      <text x="-13" y="29" text-anchor="end" fill="#eaf7ff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Marikina</text></g><g class="map-spot" id="meshPin-manila" tabindex="0" role="button" data-mesh-info="manila" aria-label="Manila · planned · show site details" transform="translate(142 349)">
+      <circle class="spot-halo" r="19" fill="#243c52" opacity=".11"></circle>
+      <circle class="spot-ring" r="7.8" fill="#243c52" stroke="#95a8b5" stroke-width="2" stroke-dasharray="3 3"></circle>
+      <text x="14" y="23" text-anchor="start" fill="#c0d2dc" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Manila · planned</text></g><g class="map-spot" id="meshPin-roomserver" tabindex="0" role="button" data-mesh-info="roomserver" aria-label="Room server near APRSPH Antipolo 2 · show site details" transform="translate(744 214)">
+      <circle class="spot-halo" r="19" fill="#d9b3ff" opacity=".13"></circle>
+      <circle class="spot-ring" r="7.8" fill="#bb8dff" stroke="#f3e8ff" stroke-width="2"></circle>
+      <text x="14" y="-14" text-anchor="start" fill="#f6ecff" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">Room server</text></g><g class="map-spot" id="meshPin-meshbot" tabindex="0" role="button" data-mesh-info="meshbot" aria-label="MeshBot illustrative endpoint" transform="translate(850 285)"><circle class="spot-halo" r="19" fill="#bb8dff" opacity=".13"></circle><circle class="spot-ring" r="8" fill="#bb8dff" stroke="#f3e8ff" stroke-width="2"></circle><text x="-12" y="-13" text-anchor="end" font-size="12.5" font-weight="700" fill="#f6ecff" paint-order="stroke" stroke="#102537" stroke-width="4">MeshBot</text></g>
+<g class="map-spot companion-spot" id="meshPin-cCaloocan" tabindex="0" role="button" data-mesh-info="cCaloocan" aria-label="Companion · Caloocan · show site details" transform="translate(112 165)">
+      <circle class="spot-halo" r="20" fill="#ffcf84" opacity=".13"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="14" y="43" text-anchor="start" fill="#ffdf9d" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">User · Caloocan</text>
+    </g>
+<g class="map-spot companion-spot" id="meshPin-cNewManila" tabindex="0" role="button" data-mesh-info="cNewManila" aria-label="Companion · New Manila · show site details" transform="translate(315 225)">
+      <circle class="spot-halo" r="20" fill="#ffcf84" opacity=".13"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="-10" y="29" text-anchor="end" fill="#ffdf9d" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">User · New Manila</text>
+    </g>
+<g class="map-spot companion-spot" id="meshPin-cMarikina" tabindex="0" role="button" data-mesh-info="cMarikina" aria-label="Companion · Marikina · show site details" transform="translate(666 424)">
+      <circle class="spot-halo" r="20" fill="#ffcf84" opacity=".13"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="-10" y="29" text-anchor="end" fill="#ffdf9d" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">User · Marikina</text>
+    </g>
+<g class="map-spot companion-spot" id="meshPin-cBGC" tabindex="0" role="button" data-mesh-info="cBGC" aria-label="Companion · BGC · show site details" transform="translate(542 489)">
+      <circle class="spot-halo" r="20" fill="#ffcf84" opacity=".13"></circle>
+      <rect class="spot-ring" x="-6.8" y="-6.8" width="13.6" height="13.6" rx="2" transform="rotate(45)" fill="#ffcf84" stroke="#fff3c4" stroke-width="2"></rect>
+      <text x="13" y="18" text-anchor="start" fill="#ffdf9d" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" paint-order="stroke" stroke="#102537" stroke-width="4" stroke-linejoin="round">User · BGC</text>
+    </g></g>
+ <g id="demoPacketGroup" hidden><circle id="demoPacketHalo" r="17" cx="765" cy="334"></circle><circle id="demoPacket" r="7" cx="765" cy="334"></circle></g><g id="demoPulseGroup" aria-hidden="true"></g>
+ <g aria-hidden="true"><rect x="16" y="472" width="340" height="29" rx="8" fill="#0c2438" stroke="#597d90" opacity=".96"></rect><text x="30" y="491" font-size="12" fill="#c6ddea" font-family="Arial,sans-serif">SIMULATION · MAP AND ROUTES ARE ILLUSTRATIVE</text></g>
+</svg>
+            </div>
+            <div class="demo-map-key" aria-hidden="true">
+              <span><i></i> APRSPH repeater</span>
+              <span><i class="independent"></i> Community node</span>
+              <span><i class="endpoint"></i> Companion radios</span>
+              <span><i class="planned"></i> Planned</span>
+              <span><i class="room"></i> Room server / MeshBot</span>
+            </div>
+            <p class="demo-caption">Illustrative schematic adapted from <a href="https://aprsph.net/meshcore/#demo" target="_blank" rel="noopener">APRSPH MESH</a>. Companions send and receive, while repeater nodes relay. On mobile, swipe sideways to explore.</p>
+
+            <div class="demo-controls">
+              <div class="demo-pick">
+                <label for="demoMode">Demo type</label>
+                <select id="demoMode">
+                  <option value="channel">Community channel chat</option>
+                  <option value="direct">Private direct message + ACK</option>
+                  <option value="room">Room server bulletin board</option>
+                  <option value="botdm">MeshBot · DM store-and-forward (experimental)</option>
+                  <option value="botchannel">MeshBot · pull missed channel messages</option>
+                </select>
+              </div>
+              <div class="demo-pick">
+                <label for="demoMessage">Sample message</label>
+                <select id="demoMessage">
+                  <option>Checking in from Antipolo. Hello everyone!</option>
+                  <option>Arrived safely. All good here.</option>
+                  <option>Can anyone copy this message?</option>
+                  <option>We're at the meeting point.</option>
+                </select>
+              </div>
+              <div class="demo-pick demo-route-pick" id="demoRouteWrap" hidden>
+                <label for="demoRoute">Example private path</label>
+                <select id="demoRoute">
+                  <option value="backbone">Via the mountaintop</option>
+                  <option value="alternate">Via Eastwood</option>
+                </select>
+              </div>
+              <label class="demo-retry-pick" id="demoRetryWrap" hidden>
+                <input type="checkbox" id="demoRetry"> Illustrate one retry (optional)
+              </label>
+              <div class="demo-buttons">
+                <button class="btn btn-primary" id="demoStart" type="button">Play demonstration</button>
+                <button class="btn btn-secondary" id="demoNext" type="button">Next step</button>
+                <button class="btn btn-secondary" id="demoReset" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="demo-progress">
+              <span id="demoProgressText">0 of 11 steps</span>
+              <div class="demo-progress-track" aria-hidden="true"><div id="demoProgressFill" class="demo-progress-fill"></div></div>
+            </div>
+            <div class="demo-status" role="status" aria-live="polite">
+              <span class="demo-phase" id="demoPhaseBadge" data-mode="channel">Community channel</span>
+              <strong id="demoStatusTitle">Ready for a channel chat</strong>
+              <p id="demoStatusCopy">Watch the Antipolo companion post to a public channel, then a Marikina companion reply. Only the repeater nodes forward the messages.</p>
+            </div>
+          </div>
+
+          <aside class="demo-side">
+            <h3>What the animation shows</h3>
+            <p><strong>Companion radios</strong> belong to individual users. They send and receive messages, while dedicated repeaters forward traffic between areas.</p>
+            <p><strong>Community channels</strong> flood through reachable repeaters so multiple users may hear them without individual recipient ACKs.</p>
+            <p><strong>Private messages</strong> flood once when no route is known, then reuse the discovered path efficiently with an end-to-end ACK confirming radio arrival.</p>
+            <p><strong>Room servers</strong> act like bulletin boards: a companion posts near Antipolo, and another in BGC retrieves recent posts later via repeaters.</p>
+            <p><strong>MeshBot DM recovery:</strong> A listening MeshBot may retain an eligible encrypted packet while a friend is away; once reachable, they send <code>MAIL RETRY</code> for best-effort replay.</p>
+            <p><strong>MeshBot channel history:</strong> Send <code>CATCHUP Public 5</code> to pull retained Public channel records as paced DMs (<code>STOP</code> cancels). <a href="https://github.com/jangelor/meshbot" target="_blank" rel="noopener">MeshBot documentation</a>.</p>
+            <div class="note-card">
+              <strong>Explore the sites</strong>
+              <p>Select any dot on the schematic to inspect whether it represents an APRSPH repeater, independent community repeater, room server, MeshBot, or planned site.</p>
+            </div>
+            <p class="demo-tip"><strong>Attribution:</strong> Schematic &amp; teaching simulation adapted from the <a href="https://aprsph.net/meshcore/#demo" target="_blank" rel="noopener">APRSPH MESH community guide</a>. See also the <a href="repeaters.html">4G1IYM Operated Repeaters directory</a>.</p>
+          </aside>
+        </div>
+      </section>
+
       <footer>
         <span>MeshCore Philippines Engineering Deep Dive • 915.075 MHz</span>
-        <span><a href="index.html">← Return to Idiot's Guide</a> • Official Docs: <a href="https://docs.meshcore.io/" target="_blank" rel="noopener">docs.meshcore.io</a></span>
+        <span><a href="index.html">← Idiot's Guide</a> • <a href="repeaters.html">4G1IYM Repeaters</a> • <a href="https://docs.meshcore.io/" target="_blank" rel="noopener">docs.meshcore.io</a></span>
       </footer>
     </main>
   </div>
@@ -1091,6 +1457,404 @@
       [solMcu, solBatMah, solChem, solPanelW, solSun, solDuty].forEach((el) => el.addEventListener("input", updateSolar));
       updateSolar();
     })();
+
+    // Teaching simulation adapted from APRSPH MESH (#demo)
+    (function () {
+  const svg = document.getElementById('meshDemoMap');
+  if (!svg) return;
+  const modeSelect = document.getElementById('demoMode');
+  const routeSelect = document.getElementById('demoRoute');
+  const routeWrap = document.getElementById('demoRouteWrap');
+  const retryWrap = document.getElementById('demoRetryWrap');
+  const retryCheck = document.getElementById('demoRetry');
+  const messageSelect = document.getElementById('demoMessage');
+  const playBtn = document.getElementById('demoStart');
+  const nextBtn = document.getElementById('demoNext');
+  const resetBtn = document.getElementById('demoReset');
+  const title = document.getElementById('demoStatusTitle');
+  const copy = document.getElementById('demoStatusCopy');
+  const badge = document.getElementById('demoPhaseBadge');
+  const progressText = document.getElementById('demoProgressText');
+  const progressFill = document.getElementById('demoProgressFill');
+  const packetGroup = document.getElementById('demoPacketGroup');
+  const pulseGroup = document.getElementById('demoPulseGroup');
+  const packet = document.getElementById('demoPacket');
+  const halo = document.getElementById('demoPacketHalo');
+  const mapScroller = document.querySelector('.demo-map-scroll');
+  const linesLayer = document.getElementById('meshHopLines');
+  const ns = 'http://www.w3.org/2000/svg';
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const routes = {
+    backbone: ['sender','antipolo','mountain','eastwood','mandaluyong','recipient'],
+    alternate: ['sender','antipolo','eastwood','mandaluyong','recipient'],
+    roomFetch: ['cBGC','bgc','mandaluyong','eastwood','antipolo','roomserver']
+  };
+  const siteDetails = {
+    sender: ['Companion · Antipolo','A personal MeshCore companion radio used to send messages. Companions are user endpoints, not repeaters.'],
+    antipolo: ['APRSPH Antipolo 2','An APRSPH repeater. Its placement improved two-way links toward other sites in field tests.'],
+    mountain: ['DX1R-DX1ARM-RPT-2','Mountaintop repeater. Elevated locations can help form long-distance backbone links.'],
+    eastwood: ['APRSPH Eastwood','APRSPH repeater serving part of Quezon City.'],
+    mandaluyong: ['APRSPH Mandaluyong','APRSPH repeater contributing to community coverage in parts of NCR.'],
+    recipient: ['Companion · Mandaluyong','A personal companion radio used to receive messages and return delivery acknowledgments. It does not relay other users\' traffic.'],
+    newmanila: ['APRSPH Loyola Heights','APRSPH repeater in Quezon City; illustrative position.'],
+    qc: ['RRL 718 QC','Independent repeater contact observed in the community list. Position is illustrative.'],
+    bgc: ['4G1IYM DLSU BGC','Independent repeater contact; illustrative position. APRSPH BGC has also been redeployed; this demo still uses the illustrative independent contact.'],
+    binangonan: ['APRSPH Binangonan','Developing APRSPH site. This example does not assert a currently working path to it.'],
+    caloocan: ['Caloocan community node','Independently operated community repeater; not an APRSPH site.'],
+    project4: ['Project 4 community node','Independently operated repeater in Quezon City.'],
+    marikina: ['Marikina community node','Independently operated repeater in Marikina.'],
+    manila: ['APRSPH Manila · planned','A proposed installation, not included in the demonstration routes.'],
+    meshbot: ['APRSPH MeshBot','Illustrative dedicated companion endpoint. It may archive authorized channels or cache eligible encrypted DM packets; it is not a general repeater.'],
+    roomserver: ['Room server near Antipolo','Example room server, shown separately from the repeater. It stores recent messages for later retrieval and does not forward other traffic in this illustration.'],
+    cCaloocan: ['Companion · Caloocan','Illustrative personal radio attached to the independent Caloocan repeater area. It can send or receive, but does not repeat.'],
+    cNewManila: ['Companion · New Manila','Illustrative personal companion radio in New Manila using an illustrative path. It does not repeat.'],
+    cMarikina: ['Companion · Marikina','Illustrative personal companion near an independent community repeater. It sends the reply in the channel-chat example.'],
+    cBGC: ['Companion · BGC','Illustrative personal companion radio in BGC using an illustrative community path. This user retrieves room-server messages in the bulletin-board example.']
+  };
+  const edges = [
+    ['sender','antipolo'], ['antipolo','mountain'], ['antipolo','eastwood'], ['antipolo','roomserver'], ['antipolo','meshbot'],
+    ['antipolo','marikina'], ['mountain','eastwood'], ['mountain','qc'],
+    ['mountain','project4'], ['eastwood','mandaluyong'], ['eastwood','newmanila'],
+    ['eastwood','project4'], ['eastwood','marikina'], ['mandaluyong','recipient'],
+    ['mandaluyong','bgc'], ['mandaluyong','caloocan'], ['mandaluyong','newmanila'],
+    ['newmanila','qc'], ['newmanila','caloocan'], ['qc','project4'],
+    ['bgc','recipient'], ['cCaloocan','caloocan'], ['cNewManila','newmanila'],
+    ['cMarikina','marikina'], ['cBGC','bgc']
+  ];
+  const companionIds = new Set(['sender','recipient','cCaloocan','cNewManila','cMarikina','cBGC']);
+  const nonRepeaters = new Set([...companionIds, 'roomserver', 'meshbot', 'manila']);
+  const nodeEls = Object.fromEntries(Object.keys(siteDetails).map(id => [id,document.getElementById('meshPin-'+id)]));
+  const adjacency = Object.fromEntries(Object.keys(siteDetails).map(id => [id,[]]));
+  const lineEls = new Map();
+  const lineKey = (a,b) => [a,b].sort().join('|');
+  function point(id) {
+    const match = nodeEls[id].getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/);
+    return [Number(match[1]), Number(match[2])];
+  }
+  edges.forEach(([a,b]) => {
+    adjacency[a].push(b); adjacency[b].push(a);
+    const [x1,y1] = point(a),[x2,y2] = point(b);
+    const line = document.createElementNS(ns,'line');
+    line.setAttribute('class','hop-connector');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    line.setAttribute('aria-hidden','true');
+    linesLayer.appendChild(line);
+    lineEls.set(lineKey(a,b),line);
+  });
+  function makeFloodFrom(origin, opts) {
+    const events=[];
+    const heard=new Set([origin]);
+    let frontier=[origin];
+    let wave=0;
+    // Companions may transmit their own packet but never relay others.
+    // The example room server is also not configured as a repeater.
+    while (frontier.length && wave<10) {
+      const next=[];
+      const hops=[];
+      for(const from of frontier) {
+        if (wave>0 && nonRepeaters.has(from)) continue;
+        for(const to of adjacency[from] || []) {
+          if(to==='roomserver' || to==='meshbot' || to==='manila') continue;
+          if(!heard.has(to)) {
+            heard.add(to); next.push(to); hops.push([from,to]);
+          }
+        }
+      }
+      if(!hops.length) break;
+      wave++;
+      events.push({kind:'wave', phase:opts.phase, hops, arrivals:next,
+        heading:opts.headingPrefix + ' · wave ' + wave,
+        body:wave===1 ? opts.firstBody : opts.laterBody});
+      if(opts.stopAt && next.includes(opts.stopAt)) break;
+      frontier=next;
+    }
+    return events;
+  }
+  function makeBroadcast() {
+    const events=[];
+    events.push(...makeFloodFrom('sender', {
+      phase:'channel', headingPrefix:'Channel message',
+      firstBody:'The first channel message leaves the sender and reaches a nearby repeater, which can relay it to others listening on the same channel.',
+      laterBody:'The public channel message spreads to additional reachable repeaters and users. Duplicate packets are not endlessly rebroadcast.'
+    }));
+    events.push({kind:'notice', phase:'channelreply', focus:'cMarikina', heading:'A companion in Marikina replies',
+      body:'The Marikina user answers: “Copy from Marikina! Hello Antipolo.” Their companion radio transmits this new reply; nearby repeaters can forward it.'});
+    events.push(...makeFloodFrom('cMarikina', {
+      phase:'channelreply', headingPrefix:'Channel reply',
+      firstBody:'The Marikina companion sends its reply to a nearby independent community repeater. The companion does not forward anyone else\'s messages.',
+      laterBody:'The reply spreads back through reachable branches of the mesh, potentially reaching several listeners including the original sender.'
+    }));
+    return events;
+  }
+  function makeDirect() {
+    const route=routes[routeSelect.value] || routes.backbone;
+    const events=[];
+    events.push(...makeFloodFrom('sender', {
+      phase:'discover', headingPrefix:'First direct message · discovery',
+      firstBody:'No known path is assumed yet, so the first private message is illustrated as a broader search for the recipient.',
+      laterBody:'Reachable repeaters continue helping the network discover a path toward the intended recipient.',
+      stopAt:'recipient'
+    }));
+    events.push({kind:'notice',phase:'discover',heading:'A usable path is discovered',
+      body:'Once the recipient is reached, later direct messages can use a more efficient known route. Supported apps can also offer manual path options.'});
+    if(retryCheck.checked) {
+      const first = routeSelect.value==='backbone' ? ['sender','antipolo','mountain'] : ['sender','antipolo'];
+      for(let i=1;i<first.length;i++) events.push({kind:'move',phase:'retry',from:first[i-1],to:first[i],
+        heading:'Later direct message · first try',
+        body:'A later direct message starts along a known route.'});
+      events.push({kind:'notice',phase:'retry',heading:'Known route interrupted',
+        body:'If conditions change or no acknowledgment is heard, the app may try again or discover another route. The next steps show a successful example path.'});
+    }
+    for(let i=1;i<route.length;i++) events.push({kind:'move',phase:'direct',from:route[i-1],to:route[i],
+      heading:'Later direct message · hop '+i,
+      body:i===route.length-1 ? 'A later private message arrives at the recipient by using a known path.' :
+        'The later private message is following a known example route toward one recipient.'});
+    events.push({kind:'notice',phase:'direct',heading:'Recipient radio receives the message',
+      body:'The other radio can send back an acknowledgment. This confirms delivery to the radio, not that the person has read the text.'});
+    const backward=route.slice().reverse();
+    for(let i=1;i<backward.length;i++) events.push({kind:'move',phase:'ack',from:backward[i-1],to:backward[i],
+      heading:'ACK returning · hop '+i,
+      body:i===backward.length-1 ? 'The sender receives the ACK, confirming radio delivery to the recipient.' :
+        'The acknowledgment returns toward the sender. Its actual path may differ from the illustration.'});
+    return events;
+  }
+  function makeRoom() {
+    const events=[];
+    events.push({kind:'notice', phase:'room', focus:'roomserver', heading:'Posting to a room',
+      body:'A room works like a small bulletin board. In this example, a room server sits near APRSPH Antipolo and stores recent posts.'});
+    events.push({kind:'move',phase:'room',from:'sender',to:'antipolo',heading:'Room post · hop 1',body:'A user sends a room post toward the nearby repeater.'});
+    events.push({kind:'move',phase:'room',from:'antipolo',to:'roomserver',heading:'Room post · hop 2',body:'The repeater forwards the room post to the room server.'});
+    events.push({kind:'notice',phase:'room',focus:'roomserver',heading:'Room post saved',body:'The room server stores recent posts so they can be retrieved later. Example posts: “Net check-in at 7 PM,” “Red Cross demo on Monday,” and “Coverage test in Marikina.”'});
+    const fetchPath = routes.roomFetch;
+    for(let i=1;i<fetchPath.length;i++) events.push({kind:'move',phase:'roomfetch',from:fetchPath[i-1],to:fetchPath[i],heading:'Retrieve recent room posts · request hop '+i,body:i===fetchPath.length-1 ? 'A companion radio in BGC reaches the room server and asks for recent posts.' : 'The BGC companion asks for room history through reachable repeaters.'});
+    const back = fetchPath.slice().reverse();
+    for(let i=1;i<back.length;i++) events.push({kind:'move',phase:'roomreturn',from:back[i-1],to:back[i],heading:'Room messages returning · hop '+i,body:i===back.length-1 ? 'Recent room posts reach the BGC companion that requested them.' : 'The room server returns saved posts through dedicated repeaters.'});
+    events.push({kind:'notice',phase:'roomreturn',focus:'cBGC',heading:'Recent room posts retrieved',body:'The BGC user now sees recent room messages, even though their companion was not listening when those posts were first sent.'});
+    return events;
+  }
+  function makeBot(channel) {
+    const events=[];
+    function notice(focus,heading,body,phase='room') {events.push({kind:'notice',phase,focus,heading,body});}
+    function travel(route,phase,heading,body) {for(let i=1;i<route.length;i++) events.push({kind:'move',phase,from:route[i-1],to:route[i],heading:heading+' · hop '+i,body});}
+    const path=['recipient','mandaluyong','eastwood','antipolo','meshbot'];
+    notice('recipient','Friend temporarily unreachable','The Mandaluyong companion is offline or outside usable radio coverage.');
+    travel(['sender','antipolo','meshbot'],'room',channel?'Channel traffic heard':'Eligible encrypted packet heard',channel?'MeshBot hears an authorized channel message while the friend is away.':'MeshBot overhears an eligible encrypted DM candidate. The intended recipient is not confirmed to have received it.');
+    notice('meshbot',channel?'Channel record retained':'Candidate packet cached',channel?'MeshBot stores retained channel text subject to archive configuration and capacity.':'MeshBot holds a candidate encrypted packet, not proof of an unread message. This is an experimental feature.');
+    notice('recipient','Friend comes back into radio range','A usable RF path must exist before the friend can contact the bot.');
+    travel(path,'roomfetch',channel?'CATCHUP Public 5':'MAIL RETRY',channel?'The friend requests up to five retained Public channel records by DM, if that archive is enabled.':'The friend manually asks MeshBot for eligible DM recovery; replay must be enabled and authorized.');
+    travel(path.slice().reverse(),'roomreturn',channel?'Channel history reply':'Illustrative replay',channel?'MeshBot sends retained records as paced DMs, newest first. Acknowledged records can advance catch-up progress.':'Example only: a routed replay attempts to reach the original recipient. RF delivery and routing depend on firmware and conditions.');
+    notice('recipient',channel?'History retrieved':'Recovery attempt illustrated',channel?'The friend can send STOP to cancel the remaining retrieval. History is limited, and missed messages may never have been captured.':'A replay can fail or duplicate a message. Cached packets are not a guaranteed mailbox; use other communications options for critical messages.','roomreturn');
+    return events;
+  }
+  let events=[], completed=new Map(), reached=new Set(['sender']);
+  let currentStep=0,frameId=null,timerId=null,playing=false,animating=false;
+  let sample='';
+  function focusPoint(id, immediate) {
+    if(!mapScroller || mapScroller.scrollWidth <= mapScroller.clientWidth+4) return;
+    const [x] = point(id);
+    const px=x/920*svg.getBoundingClientRect().width;
+    const left=Math.max(0,Math.min(mapScroller.scrollWidth-mapScroller.clientWidth,px-mapScroller.clientWidth/2));
+    mapScroller.scrollTo({left, behavior: immediate || reducedMotion ? 'auto' : 'smooth'});
+  }
+  function placePacket(id,phase='direct') {
+    const [x,y]=point(id);
+    packet.setAttribute('cx',x);packet.setAttribute('cy',y);
+    halo.setAttribute('cx',x);halo.setAttribute('cy',y);
+    packet.classList.toggle('ack-packet',phase==='ack' || phase==='roomreturn');
+    packetGroup.hidden=false;
+    focusPoint(id,currentStep===0);
+  }
+  function clearAnimation() {
+    playing=false; animating=false;
+    if(frameId!==null) cancelAnimationFrame(frameId);
+    if(timerId!==null) clearTimeout(timerId);
+    frameId=null;timerId=null;
+    pulseGroup.replaceChildren();
+    lineEls.forEach(line=>line.classList.remove('is-active'));
+  }
+  function redraw() {
+    nodeEls && Object.entries(nodeEls).forEach(([id,el]) => {
+      el.classList.toggle('is-visited',reached.has(id) && currentStep>0);
+      el.classList.remove('is-current');
+    });
+    lineEls.forEach((line,key) => {
+      line.classList.remove('is-flood','is-reply','is-complete','is-ack','is-active');
+      const phase=completed.get(key);
+      if(phase==='channelreply') line.classList.add('is-reply');
+      if(phase==='channel' || phase==='discover') line.classList.add('is-flood');
+      if(phase==='direct' || phase==='room' || phase==='roomfetch') line.classList.add('is-complete');
+      if(phase==='ack' || phase==='roomreturn') line.classList.add('is-ack');
+    });
+    if(currentStep>0) {
+      const latest=events[currentStep-1];
+      const active=latest.kind==='wave' ? latest.arrivals : latest.to ? [latest.to] : latest.focus ? [latest.focus] : [];
+      active.forEach(id=>nodeEls[id].classList.add('is-current'));
+    }
+    const label='steps';
+    progressText.textContent=currentStep+' of '+events.length+' '+label;
+    progressFill.style.width=(events.length?100*currentStep/events.length:0)+'%';
+    playBtn.textContent=playing?'Pause animation':'▶ Play demonstration';
+    nextBtn.disabled=animating || currentStep>=events.length;
+    if(currentStep===0) {
+      if(modeSelect.value==='channel') {
+        title.textContent='Ready for a channel chat';
+        copy.textContent='Watch the Antipolo companion post to a public channel, then a Marikina companion reply. Only the repeater nodes forward the messages.';
+        badge.textContent='Community channel';
+        badge.dataset.mode='channel';
+      } else if(modeSelect.value.startsWith('bot')) {
+        title.textContent='Ready to illustrate MeshBot';
+        copy.textContent=modeSelect.value==='botdm'?'A friend is temporarily unreachable; a cached encrypted packet may be recovered after reconnecting. Experimental.':'A friend returns and asks MeshBot for retained channel history.';
+        badge.textContent='MeshBot simulation'; badge.dataset.mode='room';
+      } else if(modeSelect.value==='room') {
+        title.textContent='Ready to show a room server';
+        copy.textContent='An Antipolo companion posts to a room server; later, a BGC companion retrieves recent posts through repeaters.';
+        badge.textContent='Room server';
+        badge.dataset.mode='room';
+      } else {
+        title.textContent='Ready to send privately';
+        copy.textContent='First, the network discovers a path. Then a later direct message follows a known route and receives an ACK.';
+        badge.textContent='Private message';
+        badge.dataset.mode='direct';
+      }
+    } else {
+      const event=events[currentStep-1];
+      badge.dataset.mode=event.phase;
+      badge.textContent=event.phase==='channel'?'Community channel':event.phase==='channelreply'?'Channel reply':event.phase==='discover'?'Path discovery':event.phase==='ack'?'Acknowledgment':event.phase==='retry'?'Retry example':event.phase==='room'?'Room post':event.phase==='roomfetch'?'Room request':event.phase==='roomreturn'?'Room retrieval':'Private message';
+      if(modeSelect.value.startsWith('bot')) badge.textContent='MeshBot simulation';
+      title.textContent=event.heading;
+      copy.textContent=event.body;
+    }
+    if(currentStep===events.length && events.length) {
+      if(modeSelect.value==='channel') {
+        title.textContent='Channel conversation illustrated';
+        copy.textContent='“'+sample+'” reached illustrative companion radios in several areas, and a companion in Marikina replied: “Copy from Marikina! Hello Antipolo.” Public channels do not provide recipient ACKs.';
+      } else if(modeSelect.value.startsWith('bot')) {
+        title.textContent=modeSelect.value==='botdm'?'Experimental recovery illustrated':'Channel history pull illustrated';
+        copy.textContent=modeSelect.value==='botdm'?'A cached packet was replayed in this simulation. Actual recovery is best-effort, requires eligible firmware and a reachable recipient, and is not guaranteed.':'The friend requested retained records. Storage limits, authorization and radio conditions determine what can be recovered.';
+      } else if(modeSelect.value==='room') {
+        title.textContent='Room retrieval illustrated';
+        copy.textContent='An Antipolo companion posted a bulletin and a BGC companion later retrieved recent messages from the room server via repeaters.';
+      } else {
+        title.textContent='ACK received by sender';
+        copy.textContent='The recipient radio acknowledged “'+sample+'”. An ACK confirms radio delivery, not that someone read the text.';
+      }
+      playing=false;
+      playBtn.textContent='▶ Replay demonstration';
+    }
+  }
+  function animateHops(hops,phase,finished) {
+    const duration=reducedMotion?0:((phase==='channel' || phase==='channelreply' || phase==='discover')?660:570);
+    animating=true;
+    nextBtn.disabled=true;
+    pulseGroup.replaceChildren();
+    packetGroup.hidden=true;
+    const dots=hops.map(([a,b]) => {
+      const [x,y]=point(a),[tx,ty]=point(b);
+      const circle=document.createElementNS(ns,'circle');
+      circle.setAttribute('r',(phase==='channel' || phase==='channelreply' || phase==='discover')?5.5:7);
+      circle.setAttribute('class','wave-packet'+((phase==='ack' || phase==='roomreturn')?' ack-packet':phase==='channelreply'?' reply-packet':''));
+      circle.setAttribute('cx',x);circle.setAttribute('cy',y);
+      pulseGroup.appendChild(circle);
+      const line=lineEls.get(lineKey(a,b));
+      if(line) line.classList.add('is-active');
+      return {circle,x,y,tx,ty};
+    });
+    const started=performance.now();
+    function draw(now) {
+      const t=duration?Math.min(1,(now-started)/duration):1;
+      const eased=1-Math.pow(1-t,2);
+      dots.forEach(({circle,x,y,tx,ty})=>{
+        circle.setAttribute('cx',x+(tx-x)*eased);
+        circle.setAttribute('cy',y+(ty-y)*eased);
+      });
+      if(t<1) frameId=requestAnimationFrame(draw);
+      else {
+        frameId=null;animating=false;pulseGroup.replaceChildren();
+        lineEls.forEach(line=>line.classList.remove('is-active'));
+        finished();
+      }
+    }
+    if(!duration) draw(started);
+    else frameId=requestAnimationFrame(draw);
+  }
+  function advance(auto) {
+    if(animating || currentStep>=events.length) return;
+    const e=events[currentStep];
+    function finish() {
+      if(e.kind==='retry') {
+        completed.clear(); reached=new Set(['sender']);
+        placePacket('sender');
+      } else if(e.kind==='wave') {
+        e.hops.forEach(([a,b])=>completed.set(lineKey(a,b),e.phase));
+        e.arrivals.forEach(id=>reached.add(id));
+        packetGroup.hidden=true;
+        if(e.arrivals.length) focusPoint(e.arrivals[0],false);
+      } else if(e.kind==='notice' && e.focus) {
+        placePacket(e.focus,e.phase);
+        reached.add(e.focus);
+      } else if(e.kind==='move') {
+        completed.set(lineKey(e.from,e.to),e.phase);
+        reached.add(e.to);
+        placePacket(e.to,e.phase);
+      }
+      currentStep++;
+      redraw();
+      if(auto && playing && currentStep<events.length) timerId=setTimeout(()=>advance(true),420);
+    }
+    if(e.kind==='wave') animateHops(e.hops,e.phase,finish);
+    else if(e.kind==='move') animateHops([[e.from,e.to]],e.phase,finish);
+    else finish();
+  }
+  function reset() {
+    clearAnimation();
+    const direct=modeSelect.value==='direct';
+    const room=modeSelect.value==='room';
+    routeWrap.hidden=!direct;
+    retryWrap.hidden=!direct;
+    events=modeSelect.value==='botdm'?makeBot(false):modeSelect.value==='botchannel'?makeBot(true):room?makeRoom():(direct?makeDirect():makeBroadcast());
+    completed.clear(); reached=new Set(['sender']); currentStep=0;
+    sample=messageSelect.value;
+    placePacket('sender');
+    redraw();
+  }
+  playBtn.addEventListener('click',()=>{
+    if(playing) {playing=false;if(timerId!==null)clearTimeout(timerId);timerId=null;redraw();return;}
+    if(currentStep>=events.length) reset();
+    sample=messageSelect.value;
+    playing=true;redraw();
+    if(!animating) advance(true);
+  });
+  nextBtn.addEventListener('click',()=>{
+    if(animating) return;
+    clearAnimation();sample=messageSelect.value;advance(false);
+  });
+  resetBtn.addEventListener('click',reset);
+  modeSelect.addEventListener('change',()=>{
+    if(modeSelect.value==='direct') messageSelect.selectedIndex=1;
+    else if(modeSelect.value==='room') messageSelect.selectedIndex=3;
+    else messageSelect.selectedIndex=0;
+    reset();
+  });
+  [routeSelect,messageSelect,retryCheck].forEach(el=>el.addEventListener('change',reset));
+  svg.querySelectorAll('[data-mesh-info]').forEach(el=>{
+    function showInfo() {
+      const [name,detail]=siteDetails[el.dataset.meshInfo];
+      title.textContent=name;
+      copy.textContent=detail+' Select Play demonstration or Next step to continue.';
+    }
+    el.addEventListener('click',showInfo);
+    el.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();showInfo();}
+    });
+  });
+  reset();
+  window.addEventListener('resize',()=>{
+    const e=events[Math.max(0,currentStep-1)];
+    const id=e && e.to ? e.to : 'sender';
+    focusPoint(id,true);
+  });
+}());
   </script>
 </body>
 </html>
