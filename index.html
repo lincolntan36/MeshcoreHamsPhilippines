@@ -1,1088 +1,1297 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Idiot's Guide to MeshCore — Philippines Edition (915.075 MHz)</title>
-  <meta name="description" content="Off-grid LoRa texting in the Philippines using MeshCore on the 915.075 MHz community preset. No cell towers, no Wi-Fi, no monthly bills." />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    // Configure Tailwind for class-based dark mode and Inter + JetBrains Mono fonts
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="description" content="Beginner-friendly, zero-fluff guide to off-grid LoRa texting with MeshCore in the Philippines on 915.075 MHz (NTC license-free ISM band)." />
   <style>
-    /* Subtle scrollbar & active TOC styling */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    :root {
+      --bg: #0b1117;
+      --bg-elev: #111923;
+      --bg-card: #15202c;
+      --bg-soft: #1b2838;
+      --border: #243447;
+      --text: #e6edf3;
+      --text-muted: #93a4b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-2: #38bdf8;
+      --accent-2-soft: rgba(56, 189, 248, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --nav-h: 64px;
+      --sidebar-w: 270px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f6;
+      --border: #d0d7de;
+      --text: #161d24;
+      --text-muted: #526171;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-2: #0284c7;
+      --accent-2-soft: rgba(2, 132, 199, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.42em;
+      border-radius: 6px;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: 0.15s ease;
+    }
+    .nav-pill:hover { color: var(--text); text-decoration: none; }
+    .nav-pill.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .mobile-menu-btn { display: none; }
+
+    /* Page Shell */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      padding: 24px 20px 72px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 24px);
+      height: calc(100vh - var(--nav-h) - 48px);
+      overflow-y: auto;
+      padding-right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .toc-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 8px 10px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-link {
+      display: block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      transition: 0.15s ease;
+    }
+    .toc-link:hover {
+      color: var(--text);
+      background: var(--bg-soft);
+      text-decoration: none;
+    }
     .toc-link.active {
-      color: #0d9488;
-      border-left-color: #0d9488;
-      background-color: rgba(13, 148, 136, 0.08);
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
       font-weight: 600;
     }
-    .dark .toc-link.active {
-      color: #2dd4bf;
-      border-left-color: #2dd4bf;
-      background-color: rgba(45, 212, 191, 0.1);
+    .sidebar-card {
+      background: linear-gradient(145deg, var(--bg-card), var(--bg-soft));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 0.86rem;
     }
-    /* Accordion smooth chevron rotation */
-    .accordion-btn[aria-expanded="true"] .accordion-chevron {
-      transform: rotate(180deg);
+    .sidebar-card h4 { margin: 0 0 6px; font-size: 0.92rem; }
+    .sidebar-card p { margin: 0 0 12px; color: var(--text-muted); }
+
+    /* Mobile Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 150;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 290px;
+      max-width: 85vw;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      z-index: 160;
+      padding: 20px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+
+    /* Content */
+    .content { min-width: 0; }
+    section { margin-bottom: 52px; }
+    h1 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 1.55rem;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+    h3 { font-size: 1.12rem; margin: 0 0 8px; }
+    .lead { font-size: 1.08rem; color: var(--text-muted); max-width: 72ch; margin: 0 0 22px; }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at top right, var(--accent-soft), transparent 55%),
+                  radial-gradient(circle at bottom left, var(--accent-2-soft), transparent 55%),
+                  var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .fact-chip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .fact-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .fact-val { font-weight: 800; font-size: 0.98rem; margin-top: 2px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent-2); }
+
+    /* Cards & Callouts */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .callout-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+    .callout-danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+    .callout-info { background: var(--accent-2-soft); border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+    .callout-title { font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+
+    /* PH Preset Box */
+    .preset-box {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-soft));
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .preset-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .preset-cell {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .preset-k { font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .preset-v { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+    /* Tabs + SVG Flow */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .svg-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { width: 100%; height: auto; min-width: 520px; display: block; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--bg-card); }
+    th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-soft); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tag-green { background: var(--accent-soft); color: var(--accent); }
+    .tag-blue { background: var(--accent-2-soft); color: var(--accent-2); }
+    .tag-amber { background: var(--warn-soft); color: var(--warn); }
+
+    /* Hardware Grid */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent-2-soft);
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+    }
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .hw-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hw-card.hidden { display: none; }
+    .hw-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .hw-specs {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Setup Checklist */
+    .progress-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 0.9rem; }
+    .progress-track { height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+    .complete-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .complete-banner.show { display: block; }
+    .step-list { display: flex; flex-direction: column; gap: 12px; }
+    .step-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 14px;
+      align-items: start;
+      transition: border-color 0.15s ease;
+    }
+    .step-item.done { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+    .step-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .step-sub { font-size: 0.8rem; font-weight: 700; color: var(--warn); margin-bottom: 4px; }
+    .step-body p { margin: 6px 0 0; color: var(--text-muted); font-size: 0.93rem; }
+
+    /* Range Bars */
+    .range-list { display: flex; flex-direction: column; gap: 14px; }
+    .range-row-head { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+    .range-bar-bg { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+    .range-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+    /* Accordion */
+    .accordion { display: flex; flex-direction: column; gap: 10px; }
+    .acc-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .acc-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      padding: 15px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .acc-panel {
+      display: none;
+      padding: 0 18px 16px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .acc-item.open .acc-panel { display: block; }
+    .acc-chevron { transition: transform 0.2s ease; }
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    /* Deep Dive Bridge Grid */
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .bridge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+      display: block;
+      transition: 0.15s ease;
+    }
+    .bridge-card:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+    .bridge-card p { margin: 6px 0 0; font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-switcher { display: none; }
+      .hero { padding: 22px; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300">
-
-  <!-- Toast Notification Container -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="flex items-center gap-2.5 bg-slate-900 dark:bg-teal-600 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 dark:border-teal-500 text-sm font-medium">
-      <svg class="w-4 h-4 text-teal-400 dark:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
-      <span id="toast-message">Copied to clipboard!</span>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="icon-btn mobile-menu-btn" id="openDrawerBtn" aria-label="Open navigation">☰ Menu</button>
+      <a class="brand" href="index.html">
+        <span>MeshCore PH</span>
+        <span class="brand-badge">915.075 MHz</span>
+      </a>
     </div>
-  </div>
-
-  <!-- Sticky Top Navigation Bar -->
-  <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <!-- Mobile Sidebar Drawer Toggle -->
-        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
-        <!-- Brand Logo -->
-        <a href="#top" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-            </svg>
-          </div>
-          <div class="leading-tight">
-            <span class="font-bold text-slate-900 dark:text-white tracking-tight block text-sm sm:text-base">MeshCore PH Guide</span>
-            <span class="font-mono text-[11px] text-teal-600 dark:text-teal-400 font-semibold">915.075 MHz · SF9 · 125 kHz</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Right Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="#setup-checklist" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors">
-          <span>15-Min Setup</span>
-        </a>
-        <a href="#github-pages" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg>
-          <span>Host on GH Pages</span>
-        </a>
-        <!-- Theme Toggle Button -->
-        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors">
-          <!-- Sun Icon (shown in dark mode) -->
-          <svg id="sun-icon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <!-- Moon Icon (shown in light mode) -->
-          <svg id="moon-icon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-      </div>
+    <nav class="nav-switcher" aria-label="Guide pages">
+      <a class="nav-pill active" href="index.html">Idiot's Guide</a>
+      <a class="nav-pill" href="deep-dive.html">Deep Dive →</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
     </div>
   </header>
 
-  <!-- Mobile Drawer Overlay -->
-  <div id="mobile-drawer-overlay" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
-
-  <!-- Mobile Sidebar Drawer -->
-  <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col">
-    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
-      <span class="font-bold text-slate-900 dark:text-white text-sm">Table of Contents</span>
-      <button id="close-drawer-btn" type="button" aria-label="Close navigation menu" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong>MeshCore PH Docs</strong>
+      <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <nav class="p-4 overflow-y-auto flex-1 space-y-1 text-sm" id="mobile-toc"></nav>
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-primary" style="flex:1;justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
+      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive →</a>
+    </div>
+    <p class="toc-title">On This Page</p>
+    <ul class="toc-list" id="mobileToc"></ul>
   </aside>
 
-  <!-- Main Documentation Layout -->
-  <div id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-8 py-8">
-
-    <!-- Desktop Sticky Left Sidebar TOC -->
-    <aside class="hidden lg:block w-64 shrink-0">
-      <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 px-3">On This Page</p>
-        <nav id="desktop-toc" class="space-y-1 text-sm">
-          <a href="#hero" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">Overview</a>
-          <a href="#ph-preset" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">1. PH 915.075 MHz Preset</a>
-          <a href="#how-it-works" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">2. How MeshCore Works</a>
-          <a href="#firmware-roles" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">3. Firmware Roles</a>
-          <a href="#hardware-guide" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">4. Hardware Buyer's Guide</a>
-          <a href="#setup-checklist" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">5. 15-Minute Setup</a>
-          <a href="#terrain-weather" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">6. PH Terrain &amp; Weather</a>
-          <a href="#rookie-mistakes" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">7. 6 Classic Mistakes</a>
-          <a href="#resources" class="toc-link block px-3 py-2 rounded-r-lg border-l-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">8. Level Up &amp; Sources</a>
-        </nav>
-
-        <!-- Sidebar Quick Preset Card -->
-        <div class="mt-6 p-4 rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">PH Quick Ref</span>
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          </div>
-          <div class="font-mono text-xs space-y-1 text-slate-700 dark:text-slate-300">
-            <div>Preset: <strong class="text-slate-900 dark:text-white">Australia (Mid)</strong></div>
-            <div>Freq: <strong class="text-slate-900 dark:text-white">915.075 MHz</strong></div>
-            <div>BW / SF: <strong class="text-slate-900 dark:text-white">125 kHz / SF9</strong></div>
-            <div>CR: <strong class="text-slate-900 dark:text-white">CR5 (4/5)</strong></div>
-          </div>
-        </div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of contents">
+      <div>
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list" id="desktopToc">
+          <li><a class="toc-link" href="#ph-preset">PH 915.075 MHz Preset</a></li>
+          <li><a class="toc-link" href="#how-it-works">How Messages Move</a></li>
+          <li><a class="toc-link" href="#roles">Pick Your Role</a></li>
+          <li><a class="toc-link" href="#hardware">Hardware Guide</a></li>
+          <li><a class="toc-link" href="#setup">15-Minute Setup</a></li>
+          <li><a class="toc-link" href="#ph-terrain">PH Range &amp; Monsoon Tips</a></li>
+          <li><a class="toc-link" href="#mistakes">6 Rookie Mistakes</a></li>
+          <li><a class="toc-link" href="#level-up">Technical Deep Dive</a></li>
+          <li><a class="toc-link" href="#github-pages">Host on GitHub Pages</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h4>Want the RF &amp; Packet Math?</h4>
+        <p>Open the companion engineering guide for the Packet Builder, 2-Byte Path Hash calculator, Repeater CLI generator, and Habagat Solar sizing tool.</p>
+        <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="deep-dive.html">Open Deep Dive →</a>
       </div>
     </aside>
 
-    <!-- Main Content Column -->
-    <main class="flex-1 min-w-0 space-y-16 pb-20">
-
-      <!-- 1. HERO SECTION -->
-      <section id="hero" class="scroll-mt-24">
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white p-6 sm:p-10 border border-slate-800 shadow-xl">
-          <!-- Subtle decorative grid SVG -->
-          <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#2dd4bf 1px, transparent 1px); background-size: 24px 24px;"></div>
-
-          <div class="relative z-10 max-w-3xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-xs font-mono font-semibold mb-5">
-              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-              PHILIPPINES COMMUNITY EDITION · NTC 915–918 MHZ
-            </div>
-
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
-              The Idiot's Guide to MeshCore — <span class="text-teal-400">Philippines Edition</span>
-            </h1>
-
-            <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">
-              Off-grid LoRa texting without cell towers, Wi-Fi, monthly bills, or a radio license. Turn a pocket-sized radio into a resilient, encrypted communication link built on the Philippine <strong class="text-white font-mono">915.075 MHz</strong> community preset.
-            </p>
-
-            <!-- Quick Stat Pills -->
-            <div class="flex flex-wrap gap-2 mb-8">
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-teal-300 font-medium">915.075 MHz (Australia Mid)</span>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-slate-200 font-medium">NTC 915–918 MHz ISM</span>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-slate-200 font-medium">~15 Min Setup</span>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-emerald-300 font-medium">₱1,200+ Starter</span>
-              <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-mono text-slate-200 font-medium">Open Source</span>
-            </div>
-
-            <!-- Primary CTAs -->
-            <div class="flex flex-wrap items-center gap-3">
-              <a href="#setup-checklist" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-teal-500/20">
-                <span>Start 15-Min Setup</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </a>
-              <button type="button" onclick="copyPhPreset()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-sm transition-colors">
-                <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Copy PH Radio Preset</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. PHILIPPINE RADIO PRESET & NTC COMPLIANCE BOX -->
-      <section id="ph-preset" class="scroll-mt-24 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 01</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Philippine Radio Preset &amp; NTC Compliance</h2>
-          </div>
-          <button type="button" onclick="copyPhPreset()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-teal-600 text-white hover:bg-slate-800 dark:hover:bg-teal-500 transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span>Copy Settings</span>
-          </button>
-        </div>
-
-        <!-- Quick-Reference Preset Card -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">App Preset</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-teal-600 dark:text-teal-400">Australia (Mid)</p>
-            </div>
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Frequency</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white">915.075 MHz</p>
-            </div>
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Bandwidth</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white">125 kHz</p>
-            </div>
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Spreading Factor</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white">SF9</p>
-            </div>
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Coding Rate</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white">CR5 (4/5)</p>
-            </div>
-            <div class="p-4">
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Legal Band (PH)</p>
-              <p class="font-mono text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">915–918 MHz</p>
-            </div>
-          </div>
-          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            <strong class="text-slate-800 dark:text-slate-200">NTC Note (MC 03-08-2013):</strong> The 915–918 MHz band is allocated for license-free wireless data networks in the Philippines. The <code class="font-mono text-teal-700 dark:text-teal-300">915.075 MHz</code> preset is a community interoperability choice—always observe applicable NTC frequency, transmit power, and equipment rules.
-          </div>
-        </div>
-
-        <!-- Critical Warning Callout -->
-        <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/70 p-5 flex gap-4">
-          <div class="shrink-0 mt-0.5">
-            <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div class="space-y-1.5 text-sm">
-            <h3 class="font-bold text-amber-900 dark:text-amber-200">Do NOT use the US Preset (910.525 MHz) or buy EU 868 MHz Hardware!</h3>
-            <p class="text-amber-800 dark:text-amber-300/90 leading-relaxed">
-              The North American <code class="font-mono font-semibold">910.525 MHz</code> preset sits <strong>outside</strong> the Philippine 915–918 MHz ISM band, and 868 MHz European boards will be deaf to local nodes. Remember: <strong>frequency, bandwidth, and spreading factor must all match</strong> for radios to hear each other. Check with local groups (<a href="https://aprsph.net/meshcore/" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:text-amber-950 dark:hover:text-white">APRSPH</a> / <a href="https://meshcore.asia" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:text-amber-950 dark:hover:text-white">MeshCore Asia</a>) if a regional cluster uses custom settings.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. HOW MESHCORE WORKS (INTERACTIVE VISUAL EXPLAINER) -->
-      <section id="how-it-works" class="scroll-mt-24 space-y-6">
-        <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-          <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 02</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">How MeshCore Works</h2>
-        </div>
-
-        <!-- MeshCore vs Meshtastic Key Difference -->
-        <div class="p-5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/25 border border-teal-200 dark:border-teal-900 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-          <strong class="text-teal-900 dark:text-teal-300">The Big Design Twist (vs. Meshtastic):</strong> MeshCore runs on the <em>exact same LoRa hardware</em> (and you can flash back and forth anytime), but <strong>everyday Companion handhelds do NOT relay other people's messages</strong>. Only dedicated Repeaters forward traffic—keeping mobile, battery-powered radios out of the traffic lanes so the network stays fast, clean, and unclogged.
-        </div>
-
-        <!-- Interactive Message Flow Tabs -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="flex flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50" role="tablist" aria-label="MeshCore Traffic Types">
-            <button type="button" role="tab" aria-selected="true" data-tab="dm" class="flow-tab flex-1 min-w-[140px] px-4 py-3.5 text-sm font-semibold border-b-2 border-teal-500 text-teal-700 dark:text-teal-400 bg-white dark:bg-slate-900 transition-colors">
-              Direct Messages (Routed)
-            </button>
-            <button type="button" role="tab" aria-selected="false" data-tab="channel" class="flow-tab flex-1 min-w-[140px] px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">
-              Public / #Hashtag Channels
-            </button>
-            <button type="button" role="tab" aria-selected="false" data-tab="advert" class="flow-tab flex-1 min-w-[140px] px-4 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">
-              Node Discovery (Adverts)
-            </button>
-          </div>
-
-          <!-- Tab Panels -->
-          <div class="p-6">
-            <!-- Panel 1: Direct Messages -->
-            <div id="panel-dm" class="flow-panel space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">ROUTED MULTI-HOP</span>
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">PUBLIC-KEY ENCRYPTED</span>
-              </div>
-              <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                When you DM a friend, your radio discovers a multi-hop path through nearby repeaters and <strong>caches that route</strong>. The very first message to a new contact may take a few seconds while the route is discovered; subsequent messages travel directly along the cached hops. Every DM uses per-contact public-key encryption and shows <strong>Delivered</strong> once confirmed.
-              </p>
-              <!-- Visual Route Diagram -->
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
-                <span class="px-3 py-2 rounded-lg bg-teal-600 text-white font-bold">Your Node</span>
-                <span class="text-teal-500 font-bold">──[encrypted]──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">Repeater A</span>
-                <span class="text-teal-500 font-bold">──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">Repeater B</span>
-                <span class="text-teal-500 font-bold">──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">Friend (ACK ✓)</span>
-              </div>
-            </div>
-
-            <!-- Panel 2: Public Channels -->
-            <div id="panel-channel" class="flow-panel hidden space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">FLOODED BROADCAST</span>
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">SHARED CHANNEL SECRET</span>
-              </div>
-              <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                Group chats (often <code class="font-mono text-teal-600 dark:text-teal-400">#hashtag</code> channels) are <strong>flooded</strong>—every repeater in range rebroadcasts the packet so everyone in the area hears it. Treat any shared channel as public to anyone who knows the channel name or secret. After sending, your app displays how many repeats your radio overheard.
-              </p>
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
-                <span class="px-3 py-2 rounded-lg bg-teal-600 text-white font-bold">Your Node</span>
-                <span class="text-amber-500 font-bold">──[flood]──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">All Repeaters in Range</span>
-                <span class="text-amber-500 font-bold">──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-amber-600 text-white font-bold">Everyone on #Channel</span>
-              </div>
-            </div>
-
-            <!-- Panel 3: Node Discovery -->
-            <div id="panel-advert" class="flow-panel hidden space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">QUIET BY DESIGN</span>
-                <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">47-HOUR DEFAULT INTERVAL</span>
-              </div>
-              <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                Radios discover each other via short broadcasts called <strong>adverts</strong>. To avoid spamming the airwaves, repeaters only flood an advert every <strong>47 hours</strong> by default—so seeing an empty contact list at minute one is completely normal! Tap the signal icon to send a manual <strong>flood advert</strong> or run <strong>Tools → Nearby Discovery</strong> to ping repeaters in direct range.
-              </p>
-              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
-                <span class="px-3 py-2 rounded-lg bg-sky-600 text-white font-bold">Manual Flood Advert</span>
-                <span class="text-sky-500 font-bold">or</span>
-                <span class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">Tools → Nearby Discovery</span>
-                <span class="text-sky-500 font-bold">──▶</span>
-                <span class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">Contacts Populated</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. FIRMWARE ROLES -->
-      <section id="firmware-roles" class="scroll-mt-24 space-y-6">
-        <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-          <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 03</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Firmware Roles (One Job Per Board)</h2>
-        </div>
-
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-          Unlike systems where you toggle a setting in an app, MeshCore uses <strong>separate firmware builds</strong> for each role. Flash the one that matches the job you want your radio to do:
+    <main class="content">
+      <div class="hero">
+        <div class="hero-eyebrow">🇵🇭 Philippines Edition • NTC 915–918 MHz ISM Band</div>
+        <h1>The Idiot's Guide to MeshCore</h1>
+        <p class="lead">
+          Turn a pocket LoRa radio into an off-grid, encrypted text messaging network—no cell towers, no load, no Wi-Fi, and no radio license required. Unlike Meshtastic, everyday MeshCore handhelds <strong>do not relay other people's traffic</strong>, keeping the airwaves fast and unclogged.
         </p>
-
-        <!-- Role Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-teal-500/60 shadow-sm relative">
-            <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/70 dark:text-teal-300">START HERE</span>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Companion</h3>
-            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">Relays others' traffic: <strong class="text-rose-600 dark:text-rose-400">No</strong></p>
-            <p class="text-sm text-slate-600 dark:text-slate-300">Pairs via Bluetooth or USB to your phone or PC so you can send and read messages. Always start with Companion firmware on your first node.</p>
+        <div class="facts-grid">
+          <div class="fact-chip">
+            <div class="fact-label">Setup Time</div>
+            <div class="fact-val">~15 Minutes</div>
           </div>
-
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Repeater</h3>
-            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">Relays others' traffic: <strong class="text-emerald-600 dark:text-emerald-400">Yes</strong></p>
-            <p class="text-sm text-slate-600 dark:text-slate-300">Dedicated hilltop or rooftop relay with no phone needed. Cannot send personal texts. Requires proper antenna, power, and commissioning.</p>
+          <div class="fact-chip">
+            <div class="fact-label">Frequency</div>
+            <div class="fact-val">915.075 MHz</div>
           </div>
-
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Room Server</h3>
-            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">Relays others' traffic: <strong class="text-amber-600 dark:text-amber-400">Optional</strong></p>
-            <p class="text-sm text-slate-600 dark:text-slate-300">Store-and-forward community bulletin board that holds posts for offline users until they reconnect—great for barangay or club coordination.</p>
+          <div class="fact-chip">
+            <div class="fact-label">License</div>
+            <div class="fact-val">None (NTC ISM)</div>
           </div>
+          <div class="fact-chip">
+            <div class="fact-label">Difficulty</div>
+            <div class="fact-val">Beginner-Friendly</div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#setup">Start 15-Minute Setup ↓</a>
+          <a class="btn btn-secondary" href="deep-dive.html">Technical Deep Dive →</a>
+        </div>
+      </div>
 
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Observer / MQTT</h3>
-            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">Relays others' traffic: <strong class="text-slate-600 dark:text-slate-300">No (unless repeater)</strong></p>
-            <p class="text-sm text-slate-600 dark:text-slate-300">Listens to local RF metadata and uploads it to community maps and packet analyzers. Cannot decrypt private DMs.</p>
+      <!-- PH Preset -->
+      <section id="ph-preset">
+        <h2>Philippines 915.075 MHz Radio Preset</h2>
+        <p>Nodes only hear each other when frequency, bandwidth, spreading factor, and coding rate match. The Philippine community uses the <strong>Australia (Mid)</strong> preset inside the NTC license-free <strong>915–918 MHz</strong> ISM allocation.</p>
+
+        <div class="preset-box">
+          <div class="preset-header">
+            <div>
+              <h3 style="margin:0;">Official PH Standard — <code>Australia (Mid)</code></h3>
+              <span style="font-size:0.86rem;color:var(--text-muted);">Select this preset in the MeshCore app radio settings</span>
+            </div>
+            <button class="btn btn-primary" id="copyPresetBtn" type="button">📋 Copy Settings</button>
+          </div>
+          <div class="preset-grid">
+            <div class="preset-cell">
+              <div class="preset-k">Frequency</div>
+              <div class="preset-v">915.075 MHz</div>
+            </div>
+            <div class="preset-cell">
+              <div class="preset-k">Bandwidth</div>
+              <div class="preset-v">125 kHz</div>
+            </div>
+            <div class="preset-cell">
+              <div class="preset-k">Spreading Factor</div>
+              <div class="preset-v">SF9</div>
+            </div>
+            <div class="preset-cell">
+              <div class="preset-k">Coding Rate</div>
+              <div class="preset-v">CR5 (4/5)</div>
+            </div>
+            <div class="preset-cell">
+              <div class="preset-k">NTC ISM Band</div>
+              <div class="preset-v">915–918 MHz</div>
+            </div>
           </div>
         </div>
 
-        <!-- Compact Comparison Table -->
-        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-100 dark:bg-slate-900 text-xs uppercase font-bold text-slate-600 dark:text-slate-400">
+        <div class="callout callout-danger">
+          <div class="callout-title">⚠️ Watch Out: Do NOT Use the US Preset or 868 MHz Boards</div>
+          Many YouTube tutorials show the USA preset (<code>910.525 MHz / 62.5 kHz / SF7</code>). That frequency sits <strong>outside</strong> the Philippine 915–918 MHz license-free band and will not hear Philippine nodes. When buying hardware online, always order the <strong>915 MHz</strong> version—never the European <strong>868 MHz</strong> board.
+        </div>
+      </section>
+
+      <!-- How Messages Move -->
+      <section id="how-it-works">
+        <h2>How Messages Actually Move</h2>
+        <p>MeshCore separates personal radios from infrastructure repeaters. Pick a traffic mode below to see how packets travel across the mesh.</p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="dm" role="tab" type="button">Direct Messages (Routed)</button>
+          <button class="tab-btn" data-tab="chan" role="tab" type="button">Public Channels (Flooded)</button>
+          <button class="tab-btn" data-tab="advert" role="tab" type="button">Node Discovery (Adverts)</button>
+        </div>
+
+        <div class="card">
+          <div class="tab-panel active" id="tab-dm">
+            <div class="svg-wrap">
+              <svg viewBox="0 0 680 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Direct message routed diagram">
+                <defs>
+                  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+                  </marker>
+                </defs>
+                <rect x="16" y="45" width="128" height="62" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+                <text x="80" y="72" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Companion A</text>
+                <text x="80" y="92" text-anchor="middle" fill="#93a4b8" font-size="11">Your Phone + Node</text>
+
+                <rect x="205" y="45" width="115" height="62" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+                <text x="262" y="72" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Repeater 1</text>
+                <text x="262" y="92" text-anchor="middle" fill="#93a4b8" font-size="11">High-Rise Roof</text>
+
+                <rect x="375" y="45" width="115" height="62" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+                <text x="432" y="72" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Repeater 2</text>
+                <text x="432" y="92" text-anchor="middle" fill="#93a4b8" font-size="11">Antipolo Ridge</text>
+
+                <rect x="542" y="45" width="122" height="62" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+                <text x="603" y="72" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Companion B</text>
+                <text x="603" y="92" text-anchor="middle" fill="#93a4b8" font-size="11">Friend's Node</text>
+
+                <line x1="144" y1="76" x2="201" y2="76" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrG)"/>
+                <line x1="320" y1="76" x2="371" y2="76" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrG)"/>
+                <line x1="490" y1="76" x2="538" y2="76" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrG)"/>
+                <text x="340" y="25" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">Cached Multi-Hop Route • End-to-End Encrypted • ACK Delivery Receipt</text>
+                <text x="340" y="136" text-anchor="middle" fill="#93a4b8" font-size="11">Only the chosen repeaters forward the packet — nearby handhelds stay silent</text>
+              </svg>
+            </div>
+            <p style="margin:0;">Your node discovers and caches a multi-hop path to each contact. Every direct message uses <strong>per-contact public-key encryption</strong> and shows <strong>Delivered</strong> once the other radio confirms receipt. The very first message to a new contact may take a few extra seconds while the route is learned.</p>
+          </div>
+
+          <div class="tab-panel" id="tab-chan">
+            <div class="svg-wrap">
+              <svg viewBox="0 0 680 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Public channel flood diagram">
+                <defs>
+                  <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                  </marker>
+                </defs>
+                <rect x="20" y="60" width="125" height="56" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+                <text x="82" y="84" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Sender</text>
+                <text x="82" y="102" text-anchor="middle" fill="#93a4b8" font-size="11">Posts to #channel</text>
+
+                <rect x="225" y="55" width="130" height="66" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+                <text x="290" y="83" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Repeaters</text>
+                <text x="290" y="102" text-anchor="middle" fill="#93a4b8" font-size="11">Timed Flood Relay</text>
+
+                <rect x="480" y="16" width="170" height="42" rx="9" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="565" y="42" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Companion 1 (Hears)</text>
+
+                <rect x="480" y="68" width="170" height="42" rx="9" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="565" y="94" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Companion 2 (Hears)</text>
+
+                <rect x="480" y="120" width="170" height="42" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="565" y="146" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Observer → Map / MQTT</text>
+
+                <line x1="145" y1="88" x2="221" y2="88" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrB)"/>
+                <line x1="355" y1="74" x2="476" y2="38" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+                <line x1="355" y1="88" x2="476" y2="88" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+                <line x1="355" y1="102" x2="476" y2="140" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrB)"/>
+              </svg>
+            </div>
+            <p style="margin:0;">Group chats (including <code>#hashtag</code> channels) are <strong>flooded</strong> across repeaters in range with duplicate filtering and staggered TX delays. Channel messages do not get an individual delivery checkmark—instead, the app shows how many <strong>repeats</strong> your radio heard. Treat shared channels as public to anyone who has the channel secret.</p>
+          </div>
+
+          <div class="tab-panel" id="tab-advert">
+            <div class="svg-wrap">
+              <svg viewBox="0 0 680 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Advert discovery diagram">
+                <circle cx="150" cy="78" r="24" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="150" cy="78" r="44" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,5" opacity="0.7"/>
+                <circle cx="150" cy="78" r="64" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,6" opacity="0.45"/>
+                <text x="150" y="82" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Node</text>
+
+                <rect x="275" y="24" width="380" height="108" rx="12" fill="rgba(16,185,129,0.08)" stroke="#243447" stroke-width="1.5"/>
+                <text x="295" y="52" fill="#10b981" font-size="13" font-weight="700">Signed Advert Packet Contains:</text>
+                <text x="295" y="76" fill="currentColor" font-size="12">• Public Key (Node Identity) &amp; Display Name</text>
+                <text x="295" y="96" fill="currentColor" font-size="12">• Role Flag (Companion / Repeater / Room Server)</text>
+                <text x="295" y="116" fill="currentColor" font-size="12">• Optional GPS Coordinates &amp; Timestamp</text>
+              </svg>
+            </div>
+            <p style="margin:0;">MeshCore stays quiet by design. Other nodes only appear in your contacts after you hear one of their <strong>adverts</strong>, and repeaters flood an advert only every <strong>47 hours</strong> by default to save airtime. Tap the signal icon in the app to send your own flood advert, or use <strong>Tools → Nearby Discovery</strong> to ping repeaters in direct RF range.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Roles -->
+      <section id="roles">
+        <h2>Pick Your Role (Separate Firmware per Job)</h2>
+        <p>You don't flip a switch in the app to turn a handheld into a tower relay—each MeshCore role is its own dedicated firmware flashed onto the board.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th class="px-4 py-3">Role</th>
-                <th class="px-4 py-3">Relays Traffic?</th>
-                <th class="px-4 py-3">Personal Chat?</th>
-                <th class="px-4 py-3">Typical Placement</th>
+                <th>Firmware Role</th>
+                <th>What It Does</th>
+                <th>Relays Traffic?</th>
+                <th>Beginner Verdict</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+            <tbody>
               <tr>
-                <td class="px-4 py-3 font-semibold text-teal-700 dark:text-teal-400">Companion</td>
-                <td class="px-4 py-3">No</td>
-                <td class="px-4 py-3">Yes (via App)</td>
-                <td class="px-4 py-3">Pocket, desk, car</td>
+                <td><strong>Companion</strong></td>
+                <td>Pairs to your phone, browser, or desktop client to send and read your messages.</td>
+                <td><span class="tag tag-amber">No</span></td>
+                <td><span class="tag tag-green">Start here</span></td>
               </tr>
               <tr>
-                <td class="px-4 py-3 font-semibold">Repeater</td>
-                <td class="px-4 py-3 text-emerald-600 dark:text-emerald-400 font-semibold">Yes</td>
-                <td class="px-4 py-3">No</td>
-                <td class="px-4 py-3">Roof, tower, mountain ridge</td>
+                <td><strong>Repeater</strong></td>
+                <td>Dedicated high-elevation relay (rooftop, condo, ridge) that extends RF coverage. No phone attached.</td>
+                <td><span class="tag tag-green">Yes</span></td>
+                <td>Infrastructure only (cannot send your personal texts)</td>
               </tr>
               <tr>
-                <td class="px-4 py-3 font-semibold">Room Server</td>
-                <td class="px-4 py-3">Optional</td>
-                <td class="px-4 py-3">Bulletin posts</td>
-                <td class="px-4 py-3">Always-on community hub</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-semibold">Observer</td>
-                <td class="px-4 py-3">No</td>
-                <td class="px-4 py-3">No (Listen-only)</td>
-                <td class="px-4 py-3">Home with Wi-Fi / MQTT</td>
+                <td><strong>Room Server</strong></td>
+                <td>Store-and-forward community bulletin board so offline users can catch up on missed posts.</td>
+                <td><span class="tag tag-blue">Optional</span></td>
+                <td>Great for local groups &amp; emergency nets</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
-
-      <!-- 5. HARDWARE BUYER'S GUIDE (PHP ESTIMATES) -->
-      <section id="hardware-guide" class="scroll-mt-24 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 04</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hardware Buyer's Guide (PHP)</h2>
-          </div>
-          <!-- Category Filter Buttons -->
-          <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter hardware by category">
-            <button type="button" data-filter="all" class="hw-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition-colors">All</button>
-            <button type="button" data-filter="budget" class="hw-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">Budget</button>
-            <button type="button" data-filter="mid" class="hw-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">Mid-Range</button>
-            <button type="button" data-filter="standalone" class="hw-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">Standalone</button>
-            <button type="button" data-filter="infra" class="hw-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">Solar / Infra</button>
-          </div>
-        </div>
-
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          Prices are approximate Philippine estimates (Shopee / Lazada / AliExpress / local sellers). Always double-check the <strong>exact board revision</strong> and make sure you select the <strong class="text-teal-700 dark:text-teal-400">915 MHz</strong> variant.
-        </p>
-
-        <!-- Hardware Cards Grid -->
-        <div id="hardware-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Heltec V3/V4 -->
-          <article data-category="budget" class="hw-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Heltec LoRa32 V3 / V4</h3>
-                <span class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 shrink-0">~₱1,200–₱1,800</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 mb-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">915 MHz</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Best First Node</span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Compact, pocketable ESP32-S3 board with a built-in OLED screen for status, pairing PINs, and message previews. Easy to power via USB-C or a small LiPo battery.
-              </p>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
-              Verify V3 vs. V4 revision before flashing.
-            </div>
-          </article>
-
-          <!-- LilyGo T-Beam -->
-          <article data-category="mid" class="hw-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white">LilyGo T-Beam / Supreme</h3>
-                <span class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 shrink-0">~₱2,000–₱2,600</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 mb-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">915 MHz</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Outdoor / Provincial</span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Includes built-in GPS and a standard 18650 lithium battery holder—ideal for hiking, road trips, and provincial off-grid tracking.
-              </p>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
-              Check SX1262 vs. SX1276 chip revision when ordering.
-            </div>
-          </article>
-
-          <!-- RAK WisBlock -->
-          <article data-category="mid infra" class="hw-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white">RAK WisBlock (RAK4631)</h3>
-                <span class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 shrink-0">~₱1,800–₱2,900</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 mb-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">915 MHz</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Best Solar Repeater</span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Modular, ultra-low-power nRF52840 chip that sips milliamps. The gold standard for solar-powered rooftop and ridge repeaters that run for days without sun.
-              </p>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
-              Pair with a RAK19007 base board for easy USB-C + solar input.
-            </div>
-          </article>
-
-          <!-- LilyGo T-Deck -->
-          <article data-category="standalone" class="hw-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white">LilyGo T-Deck</h3>
-                <span class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 shrink-0">~₱3,000–₱4,000</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 mb-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">915 MHz</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">Phone-Free Handheld</span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                BlackBerry-style standalone communicator with a physical keyboard, color screen, trackball, and Ripple GUI firmware—no smartphone required.
-              </p>
-            </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
-              Great for emergency go-bags when phone batteries die.
-            </div>
-          </article>
-
-          <!-- Station G2 -->
-          <article data-category="infra" class="hw-card md:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Station G2</h3>
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">915 MHz</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Fixed Infrastructure</span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-                Built-in high-power amplifier + Low Noise Amplifier (LNA) powered over USB-C PD. Designed for permanent base stations and high-elevation community repeaters (observe NTC power limits).
-              </p>
-            </div>
-            <div class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 shrink-0">~₱6,200+</div>
-          </article>
+        <div class="callout callout-info">
+          <div class="callout-title">📡 What about Observers &amp; Online Maps?</div>
+          An <strong>Observer</strong> listens to local RF packets and forwards metadata to an MQTT broker that powers community maps and packet analyzers. Observers cannot decrypt private DMs, and they do not add LoRa range unless the radio also runs repeater duty.
         </div>
       </section>
 
-      <!-- 6. INTERACTIVE 15-MINUTE SETUP CHECKLIST -->
-      <section id="setup-checklist" class="scroll-mt-24 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 05</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">15-Minute Setup Checklist</h2>
-          </div>
-          <button type="button" id="reset-progress-btn" class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 underline underline-offset-4 transition-colors">
-            Reset Progress
-          </button>
+      <!-- Hardware Guide (No Prices!) -->
+      <section id="hardware">
+        <h2>Hardware Buyer's Guide (Capability Tiers)</h2>
+        <p>MeshCore runs on the exact same LoRa boards as Meshtastic (you can re-flash back and forth anytime). Filter by how you plan to use your node:</p>
+
+        <div class="filter-row" id="hwFilters">
+          <button class="filter-pill active" data-filter="all" type="button">All</button>
+          <button class="filter-pill" data-filter="starter" type="button">Starter</button>
+          <button class="filter-pill" data-filter="gps" type="button">GPS / Outdoor</button>
+          <button class="filter-pill" data-filter="solar" type="button">Solar / Modular</button>
+          <button class="filter-pill" data-filter="standalone" type="button">Standalone</button>
+          <button class="filter-pill" data-filter="infra" type="button">Infrastructure</button>
         </div>
 
-        <!-- Live Progress Bar -->
-        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-          <div class="flex items-center justify-between text-xs font-semibold">
-            <span class="text-slate-600 dark:text-slate-400">Setup Progress (saved automatically)</span>
-            <span id="progress-label" class="font-mono text-teal-600 dark:text-teal-400">0 / 5 Completed (0%)</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
+        <div class="hw-grid" id="hwGrid">
+          <article class="hw-card" data-cats="starter">
+            <div class="hw-top">
+              <h3>Heltec LoRa32 V3 / V4</h3>
+              <span class="tag tag-green">Starter</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">The go-to first Companion node—compact enough for everyday carry with a built-in OLED status screen.</p>
+            <ul class="hw-specs">
+              <li>ESP32-S3 + SX1262 LoRa radio</li>
+              <li>Built-in OLED shows BLE PIN &amp; message previews</li>
+              <li>USB-C for flashing and charging (add a compact LiPo)</li>
+            </ul>
+          </article>
+
+          <article class="hw-card" data-cats="gps">
+            <div class="hw-top">
+              <h3>LilyGo T-Beam / Supreme</h3>
+              <span class="tag tag-blue">GPS / Outdoor</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">All-in-one outdoor handheld with onboard GPS and a snap-in 18650 battery holder.</p>
+            <ul class="hw-specs">
+              <li>Built-in GPS for position adverts &amp; field testing</li>
+              <li>Easy field-swappable 18650 cell</li>
+              <li>Check exact radio chip (SX1262 recommended) before flashing</li>
+            </ul>
+          </article>
+
+          <article class="hw-card" data-cats="solar infra">
+            <div class="hw-top">
+              <h3>RAK WisBlock (RAK4631)</h3>
+              <span class="tag tag-green">Solar / Modular</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Ultra-low-power modular kit built around the nRF52840—the gold standard for Philippine solar repeaters.</p>
+            <ul class="hw-specs">
+              <li>Draws a fraction of ESP32 idle power during Habagat overcast days</li>
+              <li>Direct solar panel + battery connectors on base board</li>
+              <li>Modular slots for GPS and weather sensors</li>
+            </ul>
+          </article>
+
+          <article class="hw-card" data-cats="solar gps starter">
+            <div class="hw-top">
+              <h3>Seeed SenseCAP / Elecrow ThinkNode</h3>
+              <span class="tag tag-blue">Solar / Modular</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Pre-enclosed, low-power nRF52840 options—SenseCAP Solar Node for rooftops and ThinkNode M1/M3 for pocket carry.</p>
+            <ul class="hw-specs">
+              <li>Ready-to-run enclosures with minimal soldering</li>
+              <li>Multi-day battery runtime thanks to nRF52840 MCU</li>
+              <li>Great fit for beginners who want rugged hardware out of the box</li>
+            </ul>
+          </article>
+
+          <article class="hw-card" data-cats="standalone">
+            <div class="hw-top">
+              <h3>LilyGo T-Deck</h3>
+              <span class="tag tag-amber">Standalone</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">BlackBerry-style off-grid communicator that works completely without a smartphone.</p>
+            <ul class="hw-specs">
+              <li>Physical QWERTY keyboard + color display</li>
+              <li>Runs Ripple GUI standalone messenger firmware</li>
+              <li>Ideal for emergency go-bags when phone batteries die</li>
+            </ul>
+          </article>
+
+          <article class="hw-card" data-cats="infra">
+            <div class="hw-top">
+              <h3>Station G2</h3>
+              <span class="tag tag-amber">Infrastructure</span>
+            </div>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Heavy-duty fixed node engineered for high-site repeaters and maximum range.</p>
+            <ul class="hw-specs">
+              <li>Built-in power amplifier (PA) + low-noise receive amplifier (LNA)</li>
+              <li>Powered via USB-C Power Delivery</li>
+              <li>Pair with a tuned 915 MHz fiberglass omni antenna</li>
+            </ul>
+          </article>
         </div>
 
-        <!-- 5 Checkable Steps -->
-        <div class="space-y-3" id="checklist-items">
-          <!-- Step 1 -->
-          <label class="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 cursor-pointer transition-colors">
-            <input type="checkbox" data-step="1" class="step-checkbox mt-1 w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">STEP 01</span>
-                <h3 class="font-bold text-slate-900 dark:text-white">Attach the 915 MHz Antenna First</h3>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                Snap or screw your 915 MHz LoRa antenna onto the board <strong>before</strong> plugging in USB or a battery.
-              </p>
-              <div class="text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-3 py-2 rounded-lg">
-                <strong>Danger:</strong> Powering on or transmitting without an antenna attached can permanently fry the LoRa transceiver chip.
-              </div>
+        <div class="callout callout-warn">
+          <div class="callout-title">🔌 Hardware Checklist Before Ordering</div>
+          Verify three things on every listing: <strong>(1) 915 MHz</strong> band, <strong>(2) exact board revision</strong> (similarly named boards use different chips), and <strong>(3) you have a real USB data cable</strong> (not a charge-only power cable).
+        </div>
+      </section>
+
+      <!-- 15-Minute Setup -->
+      <section id="setup">
+        <h2>Your First Node in 15 Minutes</h2>
+        <p>Check off each step as you go—your progress saves automatically in your browser.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>Setup Progress</span>
+            <span id="progressText">0 / 5 Completed</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="complete-banner" id="completeBanner">🎉 Mabuhay! Your Philippine MeshCore node is live on 915.075 MHz. Ready for the <a href="deep-dive.html">Deep Dive →</a>?</div>
+        </div>
+
+        <div class="step-list" id="stepList">
+          <label class="step-item" data-step="1">
+            <input type="checkbox" class="step-check" />
+            <div class="step-body">
+              <div class="step-sub">CRITICAL SAFETY CHECK — DO THIS BEFORE POWERING ON</div>
+              <h3>1. Attach the 915 MHz Antenna First</h3>
+              <p>Screw or snap the antenna firmly onto the board before plugging in USB or a battery. Transmitting without an antenna—even briefly on boot—can permanently fry the LoRa radio chip.</p>
             </div>
           </label>
 
-          <!-- Step 2 -->
-          <label class="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 cursor-pointer transition-colors">
-            <input type="checkbox" data-step="2" class="step-checkbox mt-1 w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">STEP 02</span>
-                <h3 class="font-bold text-slate-900 dark:text-white">Flash Companion Firmware via Browser</h3>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                Use <strong>Chrome or Edge</strong> (Safari lacks Web Serial) and a <strong>USB data cable</strong> (not charge-only). Open the MeshCore Web Flasher, pick your exact board and <strong>Companion (Bluetooth)</strong>. Check <strong>Erase device</strong> <em>only</em> on a brand-new install or when switching from Meshtastic—leave it unchecked on future updates to preserve your node identity and contacts.
-              </p>
+          <label class="step-item" data-step="2">
+            <input type="checkbox" class="step-check" />
+            <div class="step-body">
+              <div class="step-sub">REQUIRES CHROME OR EDGE (SAFARI LACKS WEB SERIAL)</div>
+              <h3>2. Flash Companion (Bluetooth) Firmware</h3>
+              <p>Connect your board with a <strong>data-capable USB cable</strong> and open the <a href="https://flasher.meshcore.co.uk/" target="_blank" rel="noopener">MeshCore Web Flasher</a>. Pick your exact device model, select role <strong>Companion (Bluetooth)</strong>, tick <strong>Erase device</strong> <em>only</em> for a fresh install or when switching from Meshtastic (leave it unchecked on future updates to keep your keys and contacts), and click <strong>Flash!</strong>.</p>
             </div>
           </label>
 
-          <!-- Step 3 -->
-          <label class="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 cursor-pointer transition-colors">
-            <input type="checkbox" data-step="3" class="step-checkbox mt-1 w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">STEP 03</span>
-                <h3 class="font-bold text-slate-900 dark:text-white">Pair with the MeshCore App</h3>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                Install the <strong>MeshCore</strong> app (Android, iOS, Desktop <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Mesh-Client</code>, or <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">app.meshcore.nz</code>)—<strong>NOT</strong> the Meshtastic app. Pair via Bluetooth using the PIN on your OLED screen (or <code class="font-mono font-bold">123456</code> for screenless boards) and name your node.
-              </p>
+          <label class="step-item" data-step="3">
+            <input type="checkbox" class="step-check" />
+            <div class="step-body">
+              <div class="step-sub">ANDROID • IOS • DESKTOP • APP.MESHCORE.NZ</div>
+              <h3>3. Pair with the MeshCore Companion App</h3>
+              <p>Install the official <strong>MeshCore</strong> app (never the Meshtastic app) and connect via Bluetooth. Enter the PIN shown on your node's OLED display—or <code>123456</code> if your board has no screen—then set your node display name.</p>
             </div>
           </label>
 
-          <!-- Step 4 -->
-          <label class="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 cursor-pointer transition-colors">
-            <input type="checkbox" data-step="4" class="step-checkbox mt-1 w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">STEP 04</span>
-                <h3 class="font-bold text-slate-900 dark:text-white">Configure the PH 915.075 MHz Preset &amp; Channels</h3>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                In Radio Settings, select <strong>Australia (Mid)</strong> and verify: <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">915.075 MHz</code>, <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">125 kHz</code>, <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">SF9</code>, <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">CR5</code>. Then join local groups under <strong>Channels</strong> via QR code or <code class="font-mono">#hashtag</code>.
-              </p>
+          <label class="step-item" data-step="4">
+            <input type="checkbox" class="step-check" />
+            <div class="step-body">
+              <div class="step-sub">ALL FOUR RF PARAMETERS MUST MATCH</div>
+              <h3>4. Apply the Philippines 915.075 MHz Preset</h3>
+              <p>In the app's Radio Settings, choose <strong>Australia (Mid)</strong> and confirm <code>915.075 MHz</code>, <code>125 kHz</code> bandwidth, <code>SF9</code>, and <code>CR5</code>. Then open <strong>Channels → Add Channel</strong> to scan a local community QR code or join a <code>#hashtag</code> channel.</p>
             </div>
           </label>
 
-          <!-- Step 5 -->
-          <label class="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 cursor-pointer transition-colors">
-            <input type="checkbox" data-step="5" class="step-checkbox mt-1 w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-            <div class="space-y-1.5 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">STEP 05</span>
-                <h3 class="font-bold text-slate-900 dark:text-white">Step Outdoors, Advertise &amp; Test</h3>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-300">
-                Concrete walls heavily attenuate 915 MHz signals. Step outside, tap the signal icon to send a <strong>flood advert</strong>, and try <strong>Tools → Nearby Discovery</strong>. Post a test message in a local channel and watch for heard repeats, or send a DM and check for <strong>Delivered</strong>.
-              </p>
+          <label class="step-item" data-step="5">
+            <input type="checkbox" class="step-check" />
+            <div class="step-body">
+              <div class="step-sub">WALLS &amp; REINFORCED CONCRETE KILL LORA RANGE</div>
+              <h3>5. Step Outdoors, Advertise &amp; Test</h3>
+              <p>Go to a balcony, rooftop, or open street. Tap the signal icon to send a <strong>flood advert</strong> and run <strong>Tools → Nearby Discovery</strong> to ping local repeaters. Send a test message to a channel and watch the heard-repeats counter (0 usually means no repeater was in line-of-sight yet).</p>
             </div>
           </label>
         </div>
       </section>
 
-      <!-- 7. PHILIPPINE TERRAIN, RANGE & TROPICAL WEATHER TIPS -->
-      <section id="terrain-weather" class="scroll-mt-24 space-y-6">
-        <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-          <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 06</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Philippine Terrain, Range &amp; Tropical Weather</h2>
-        </div>
-
-        <!-- Visual Range Bars -->
-        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-          <h3 class="font-bold text-base text-slate-900 dark:text-white">Typical 915.075 MHz Line-of-Sight Range</h3>
-
-          <div class="space-y-4">
+      <!-- PH Terrain & Monsoon -->
+      <section id="ph-terrain">
+        <h2>Philippine Range &amp; Monsoon Deployment Tips</h2>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Realistic Line-of-Sight Range (Metric)</h3>
+          <p style="color:var(--text-muted);margin-top:0;">LoRa is all about height and clear line-of-sight—not raw transmit wattage.</p>
+          <div class="range-list">
             <div>
-              <div class="flex justify-between text-sm mb-1.5">
-                <span class="font-medium text-slate-700 dark:text-slate-300">Dense Metro Manila / Urban Concrete</span>
-                <span class="font-mono font-bold text-slate-900 dark:text-white">1–4 km</span>
-              </div>
-              <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-slate-500 rounded-full" style="width: 14%"></div>
-              </div>
+              <div class="range-row-head"><span>Dense Metro Concrete (NCR / Cebu / Davao street level)</span><span>1 – 3 km</span></div>
+              <div class="range-bar-bg"><div class="range-bar-fill" style="width:18%;"></div></div>
             </div>
-
             <div>
-              <div class="flex justify-between text-sm mb-1.5">
-                <span class="font-medium text-slate-700 dark:text-slate-300">Provincial Towns / Open Plains</span>
-                <span class="font-mono font-bold text-teal-600 dark:text-teal-400">8–20+ km</span>
-              </div>
-              <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-teal-500 rounded-full" style="width: 48%"></div>
-              </div>
+              <div class="range-row-head"><span>Provincial Flatlands / Suburban Rooftops</span><span>5 – 15 km</span></div>
+              <div class="range-bar-bg"><div class="range-bar-fill" style="width:48%;"></div></div>
             </div>
-
             <div>
-              <div class="flex justify-between text-sm mb-1.5">
-                <span class="font-medium text-slate-700 dark:text-slate-300">Ridge / Hilltop LoS (Antipolo, Tagaytay, Sierra Madre)</span>
-                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">20–50+ km</span>
-              </div>
-              <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full" style="width: 96%"></div>
-              </div>
+              <div class="range-row-head"><span>High-Rise Condo or Mountain Ridge (Antipolo / Tagaytay / Cordilleras)</span><span>30 – 60+ km</span></div>
+              <div class="range-bar-bg"><div class="range-bar-fill" style="width:94%;"></div></div>
             </div>
           </div>
         </div>
 
-        <!-- Tropical / Monsoon Deployment Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">IP65+ Enclosures &amp; Connector Sealing</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Habagat and typhoon rains will quickly corrode unsealed gear. Use IP65+ weatherproof boxes and wrap every outdoor SMA/N-type connector with <strong>self-amalgamating silicone tape</strong> to stop moisture ingress.
-            </p>
+        <div class="hw-grid">
+          <div class="card">
+            <h3>🌧️ Habagat &amp; Typhoon Moisture Sealing</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">Water wicking down coaxial cable kills outdoor nodes faster than lightning. Use an <strong>IP67 junction box</strong>, wrap external SMA/N-type connectors in <strong>self-amalgamating silicone tape + UV electrical tape</strong>, add a cable <strong>drip loop</strong>, and toss a silica desiccant pack inside.</p>
           </div>
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Tropical Heat &amp; Typhoon Mounting</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Direct Philippine midday sun cooks standard LiPo batteries inside dark boxes. Use <strong>LiFePO4 cells</strong> or shade the enclosure underneath your solar panel, and secure masts with stainless clamps rated for Signal #3+ winds.
-            </p>
+          <div class="card">
+            <h3>☀️ Tropical Rooftop Heat &amp; Batteries</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">Dark boxes bake past 60°C under midday Philippine sun. Mount white or light-gray enclosures shaded under the solar panel itself, and prefer <strong>LiFePO4</strong> cells over bare LiPo pouches for permanent rooftop repeaters.</p>
+          </div>
+          <div class="card">
+            <h3>🇵🇭 Local Communities &amp; Resources</h3>
+            <ul style="margin:0;padding-left:18px;color:var(--text-muted);font-size:0.92rem;">
+              <li><strong>APRSPH &amp; MeshCore Asia</strong> regional groups</li>
+              <li><a href="https://docs.meshcore.io/" target="_blank" rel="noopener">Official MeshCore Docs</a></li>
+              <li><a href="https://app.meshcore.nz/" target="_blank" rel="noopener">MeshCore Web App (app.meshcore.nz)</a></li>
+              <li><a href="https://nodakmesh.org/meshcore/getting-started" target="_blank" rel="noopener">NoDak Mesh</a> &amp; <a href="https://wiki.coloradomesh.org/index.php/MeshCore" target="_blank" rel="noopener">Colorado Mesh Wiki</a></li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- 8. 6 CLASSIC ROOKIE MISTAKES (INTERACTIVE ACCORDION) -->
-      <section id="rookie-mistakes" class="scroll-mt-24 space-y-6">
-        <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-          <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 07</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">6 Classic Rookie Mistakes</h2>
-        </div>
-
-        <div class="space-y-3" id="mistakes-accordion">
-          <!-- Mistake 1 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>1. Using a charge-only USB cable (#1 flasher issue)</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              If the MeshCore Web Flasher cannot detect your board, swap to a known <strong>data-capable USB cable</strong>. If it still resists, hold the board's <code class="font-mono">BOOT</code> button while plugging it in.
-            </div>
+      <!-- 6 Rookie Mistakes -->
+      <section id="mistakes">
+        <h2>The 6 Classic Rookie Mistakes</h2>
+        <div class="accordion" id="mistakesAcc">
+          <div class="acc-item open">
+            <button class="acc-btn" type="button"><span>1. Using a charge-only USB cable</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">The #1 reason the web flasher cannot detect your board. Swap to a verified data cable (like one from a camera or external SSD). If it still won't show up, hold the board's <code>BOOT</code> / <code>PRG</code> button while plugging USB in.</div>
           </div>
-
-          <!-- Mistake 2 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>2. Opening the Meshtastic app by habit</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              MeshCore and Meshtastic are completely incompatible protocols. Always use the official <strong>MeshCore</strong> mobile app, desktop <code class="font-mono">Mesh-Client</code>, or <code class="font-mono">app.meshcore.nz</code>.
-            </div>
+          <div class="acc-item">
+            <button class="acc-btn" type="button"><span>2. Opening the Meshtastic app by mistake</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">Same LoRa hardware, completely different over-the-air protocol. MeshCore firmware will never pair with the Meshtastic app—always use the MeshCore mobile, desktop (<code>Mesh-Client</code>), or browser app.</div>
           </div>
-
-          <!-- Mistake 3 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>3. Flashing Repeater firmware on your only radio</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              Repeaters only bounce other people's packets—you cannot pair your phone to chat from them. Simply re-flash <strong>Companion (Bluetooth)</strong> if you picked Repeater by mistake.
-            </div>
+          <div class="acc-item">
+            <button class="acc-btn" type="button"><span>3. Flashing Repeater firmware on your only radio</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">Repeater firmware does not pair to your phone for chatting—it only relays packets. If you flashed Repeater by accident, just open the web flasher again and flash <strong>Companion (Bluetooth)</strong>.</div>
           </div>
-
-          <!-- Mistake 4 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>4. Panicking when your contact list or map is empty</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              Repeaters only flood adverts every <strong>47 hours</strong> by default, and nodes do not appear on public internet maps automatically unless opted in or heard by an observer. Step outside, send a flood advert, or check local PH Mesh groups.
-            </div>
+          <div class="acc-item">
+            <button class="acc-btn" type="button"><span>4. Panicking when your contacts &amp; map start empty</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">Repeaters flood adverts only every 47 hours by default, and your node does not appear on internet maps unless you upload it or an observer hears you. Step outdoors, send a flood advert, and give the mesh time.</div>
           </div>
-
-          <!-- Mistake 5 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>5. Powering on without an antenna or skipping waterproofing</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              Transmitting bare can destroy the RF front-end, and Philippine humidity/monsoon rain will quickly kill unsealed outdoor repeaters. Always attach the antenna first and weatherproof outdoor coax connections.
-            </div>
+          <div class="acc-item">
+            <button class="acc-btn" type="button"><span>5. Powering up without an antenna (or skipping waterproofing)</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">Never power a LoRa board without a connected 915 MHz antenna, and never leave bare SMA connectors exposed to Philippine rain—one afternoon thunderstorm will corrode the coax and ruin SWR.</div>
           </div>
-
-          <!-- Mistake 6 -->
-          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <button type="button" class="accordion-btn w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-              <span>6. Posting private keys, channel secrets, or MQTT credentials</span>
-              <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-            </button>
-            <div class="accordion-panel hidden px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-3">
-              Never share screenshots containing private keys, private group secrets, or MQTT broker passwords in public chats or wikis.
-            </div>
+          <div class="acc-item">
+            <button class="acc-btn" type="button"><span>6. Posting private keys or channel secrets in public chats</span><span class="acc-chevron">▾</span></button>
+            <div class="acc-panel">Never screenshot or paste your node's private key, private group secrets, repeater admin passwords, or MQTT broker credentials into Discord, Facebook groups, or GitHub wikis.</div>
           </div>
         </div>
       </section>
 
-      <!-- 9. LEVEL UP, SOURCES & DEPLOY TO GITHUB PAGES -->
-      <section id="resources" class="scroll-mt-24 space-y-6">
-        <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
-          <p class="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Section 08</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Level Up &amp; Official Sources</h2>
-        </div>
-
-        <!-- Resource Links Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <a href="https://docs.meshcore.io/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-colors">
-            <p class="font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 text-sm mb-1">Official MeshCore Docs ↗</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">CLI commands, Radio Presets, QR Codes, nRF52 Power Management, Packet Format &amp; KISS Modem.</p>
+      <!-- Level Up Bridge -->
+      <section id="level-up">
+        <h2>Ready to Level Up? Open the Technical Deep Dive</h2>
+        <p>Once your Companion node is running, jump straight into any of the 5 interactive engineering tools on the companion page:</p>
+        <div class="bridge-grid">
+          <a class="bridge-card" href="deep-dive.html#packet-builder">
+            <strong>📦 v1 Packet Builder →</strong>
+            <p>Inspect live binary headers, path length bitfields, and payload headroom byte-by-byte.</p>
           </a>
-          <a href="https://aprsph.net/meshcore/" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-colors">
-            <p class="font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 text-sm mb-1">APRSPH MeshCore ↗</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Philippine 915.075 MHz community standards, local node maps, and repeater coordination.</p>
+          <a class="bridge-card" href="deep-dive.html#path-hashing">
+            <strong>#️⃣ 2-Byte Path Hash Calc →</strong>
+            <p>Model Birthday Paradox collision odds in dense Metro Manila repeater networks.</p>
           </a>
-          <a href="https://meshcore.asia" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-colors">
-            <p class="font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 text-sm mb-1">MeshCore Asia ↗</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Regional Asian mesh communities, regional presets, and cross-community guides.</p>
+          <a class="bridge-card" href="deep-dive.html#rf-comparator">
+            <strong>📶 915.075 MHz RF &amp; Airtime →</strong>
+            <p>Compare PH SF9/125 kHz Time-on-Air and RX sensitivity vs US and EU presets.</p>
           </a>
-          <a href="https://nodakmesh.org/meshcore/getting-started" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-colors">
-            <p class="font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 text-sm mb-1">NoDak Mesh Guide ↗</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Beginner-friendly MeshCore getting-started walkthrough and hardware recommendations.</p>
+          <a class="bridge-card" href="deep-dive.html#repeater-cli">
+            <strong>💻 Repeater CLI Generator →</strong>
+            <p>Build copy-paste CLI commissioning scripts for High-Rise, Ridge, Suburban, and Solar sites.</p>
           </a>
-          <a href="https://wiki.coloradomesh.org/index.php/MeshCore" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition-colors">
-            <p class="font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 text-sm mb-1">Colorado Mesh Wiki ↗</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Deep-dive wiki on repeater commissioning, observer nodes, and network etiquette.</p>
+          <a class="bridge-card" href="deep-dive.html#solar-calc">
+            <strong>🔋 Monsoon Solar Sizing →</strong>
+            <p>Calculate nRF52840 vs ESP32-S3 autonomy across overcast Habagat weeks.</p>
           </a>
         </div>
-
-        <!-- Collapsible GitHub Pages Deployment Box -->
-        <details id="github-pages" class="group rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 overflow-hidden">
-          <summary class="px-5 py-4 cursor-pointer flex items-center justify-between font-bold text-sm sm:text-base select-none hover:bg-slate-800/70 transition-colors">
-            <span class="flex items-center gap-2.5">
-              <svg class="w-5 h-5 text-teal-400" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg>
-              <span>How to Host This Site on GitHub Pages (Zero Build)</span>
-            </span>
-            <span class="text-xs font-mono text-teal-400 group-open:hidden">Expand</span>
-            <span class="text-xs font-mono text-teal-400 hidden group-open:inline">Hide</span>
-          </summary>
-          <div class="px-5 pb-5 pt-2 border-t border-slate-800 space-y-3 text-sm text-slate-300">
-            <ol class="list-decimal list-inside space-y-2">
-              <li>Save this single file as <code class="font-mono text-teal-300 bg-slate-800 px-1.5 py-0.5 rounded">index.html</code> in a new public GitHub repository (e.g., <code class="font-mono text-slate-200">meshcore-ph-guide</code>).</li>
-              <li>Commit and push <code class="font-mono text-teal-300 bg-slate-800 px-1.5 py-0.5 rounded">index.html</code> to your <code class="font-mono text-slate-200">main</code> branch.</li>
-              <li>Go to <strong>Repository Settings → Pages → Build and deployment</strong>, select <strong>Deploy from a branch</strong>, choose <code class="font-mono text-slate-200">main</code> / <code class="font-mono text-slate-200">/ (root)</code>, and click <strong>Save</strong>. Your live site will be up in ~1 minute!</li>
-            </ol>
-          </div>
-        </details>
       </section>
 
-      <!-- Footer -->
-      <footer class="pt-8 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>The Idiot's Guide to MeshCore — Philippines Edition (915.075 MHz)</p>
-        <p>Open-source community documentation · Built for GitHub Pages</p>
+      <!-- GitHub Pages Deploy -->
+      <section id="github-pages">
+        <h2>Publish This Site on GitHub Pages (Zero Build)</h2>
+        <div class="card">
+          <ol style="margin:0;padding-left:20px;color:var(--text-muted);">
+            <li>Create a new public repository on GitHub (for example, <code>meshcore-ph-guide</code>).</li>
+            <li>Upload both <code>index.html</code> and <code>deep-dive.html</code> directly to the repository root.</li>
+            <li>Open <strong>Settings → Pages</strong>, set Source to <strong>Deploy from a branch</strong>, pick <code>main</code> and <code>/(root)</code>, then click <strong>Save</strong>.</li>
+            <li>In ~60 seconds, your two-page interactive site will be live at <code>https://&lt;username&gt;.github.io/meshcore-ph-guide/</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <footer>
+        <span>MeshCore Philippines Community Guide • 915.075 MHz (NTC 915–918 MHz ISM)</span>
+        <span>Built from NoDak Mesh, Colorado Mesh Wiki &amp; MeshCore Official Docs • <a href="deep-dive.html">Deep Dive →</a></span>
       </footer>
     </main>
   </div>
 
-  <!-- Vanilla JavaScript for All Interactions -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
-      'use strict';
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
 
-      // ==========================================
-      // 1. DARK / LIGHT THEME TOGGLE
-      // ==========================================
-      const htmlEl = document.documentElement;
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const savedTheme = localStorage.getItem('meshcore-ph-theme');
-
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        htmlEl.classList.add('dark');
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        localStorage.setItem("meshcore-ph-theme", theme);
+        localStorage.setItem("theme", theme);
+        themeBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
       }
 
-      themeToggleBtn.addEventListener('click', () => {
-        const isDark = htmlEl.classList.toggle('dark');
-        localStorage.setItem('meshcore-ph-theme', isDark ? 'dark' : 'light');
+      const savedTheme = localStorage.getItem("meshcore-ph-theme") || localStorage.getItem("theme") || "dark";
+      applyTheme(savedTheme);
+      themeBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
       });
 
-      // ==========================================
-      // 2. TOAST NOTIFICATION & COPY PRESET
-      // ==========================================
-      let toastTimer = null;
-      function showToast(message) {
-        const toast = document.getElementById('toast');
-        const toastMsg = document.getElementById('toast-message');
-        toastMsg.textContent = message;
-        toast.classList.remove('opacity-0', 'translate-y-3');
-        toast.classList.add('opacity-100', 'translate-y-0');
-
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('opacity-100', 'translate-y-0');
-          toast.classList.add('opacity-0', 'translate-y-3');
-        }, 2800);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
       }
 
-      // Expose globally for inline onclick buttons
-      window.copyPhPreset = function () {
-        const presetText = [
-          'MeshCore Philippines Radio Preset',
-          'App Preset: Australia (Mid)',
-          'Frequency: 915.075 MHz',
-          'Bandwidth: 125 kHz',
-          'Spreading Factor: SF9',
-          'Coding Rate: CR5 (4/5)',
-          'Band: NTC 915-918 MHz ISM'
-        ].join('\n');
-
+      document.getElementById("copyPresetBtn").addEventListener("click", async () => {
+        const text = [
+          "MeshCore Philippines Radio Preset (Australia Mid)",
+          "Frequency: 915.075 MHz (NTC 915-918 MHz ISM Band)",
+          "Bandwidth: 125 kHz",
+          "Spreading Factor: SF9",
+          "Coding Rate: CR5 (4/5)"
+        ].join("\n");
         try {
-          const textarea = document.createElement('textarea');
-          textarea.value = presetText;
-          textarea.setAttribute('readonly', '');
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textarea);
-          showToast('PH 915.075 MHz preset copied!');
-        } catch (err) {
-          showToast('Preset: Australia (Mid) · 915.075 MHz · 125 kHz · SF9 · CR5');
+          await navigator.clipboard.writeText(text);
+          showToast("Copied PH 915.075 MHz preset to clipboard!");
+        } catch {
+          showToast("Preset: 915.075 MHz | 125 kHz | SF9 | CR5");
         }
-      };
+      });
 
-      // ==========================================
-      // 3. MOBILE SIDEBAR DRAWER & TOC CLONING
-      // ==========================================
-      const desktopToc = document.getElementById('desktop-toc');
-      const mobileToc = document.getElementById('mobile-toc');
-      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-      const closeDrawerBtn = document.getElementById('close-drawer-btn');
-      const mobileDrawer = document.getElementById('mobile-drawer');
-      const mobileOverlay = document.getElementById('mobile-drawer-overlay');
-
-      // Populate mobile TOC from desktop TOC
+      const desktopToc = document.getElementById("desktopToc");
+      const mobileToc = document.getElementById("mobileToc");
       mobileToc.innerHTML = desktopToc.innerHTML;
-
-      function openDrawer() {
-        mobileDrawer.classList.remove('-translate-x-full');
-        mobileOverlay.classList.remove('hidden');
-      }
-
+      const drawer = document.getElementById("mobileDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
       function closeDrawer() {
-        mobileDrawer.classList.add('-translate-x-full');
-        mobileOverlay.classList.add('hidden');
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
       }
+      document.getElementById("openDrawerBtn").addEventListener("click", () => {
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      });
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      mobileToc.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
 
-      mobileMenuBtn.addEventListener('click', openDrawer);
-      closeDrawerBtn.addEventListener('click', closeDrawer);
-      mobileOverlay.addEventListener('click', closeDrawer);
-      mobileToc.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', closeDrawer);
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+      const tocLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            tocLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + entry.target.id));
+          }
+        });
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      sections.forEach((s) => obs.observe(s));
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
       });
 
-      // ==========================================
-      // 4. ACTIVE TOC SCROLL HIGHLIGHTING
-      // ==========================================
-      const sections = document.querySelectorAll('main section[id]');
-      const tocLinks = document.querySelectorAll('.toc-link');
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const id = entry.target.getAttribute('id');
-              tocLinks.forEach((link) => {
-                link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-              });
-            }
-          });
-        },
-        { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
-      );
-      sections.forEach((sec) => observer.observe(sec));
-
-      // ==========================================
-      // 5. MESSAGE FLOW INTERACTIVE TABS
-      // ==========================================
-      const flowTabs = document.querySelectorAll('.flow-tab');
-      const flowPanels = document.querySelectorAll('.flow-panel');
-
-      flowTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const target = tab.dataset.tab;
-          flowTabs.forEach((t) => {
-            const isActive = t.dataset.tab === target;
-            t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            t.classList.toggle('border-teal-500', isActive);
-            t.classList.toggle('text-teal-700', isActive);
-            t.classList.toggle('dark:text-teal-400', isActive);
-            t.classList.toggle('bg-white', isActive);
-            t.classList.toggle('dark:bg-slate-900', isActive);
-            t.classList.toggle('border-transparent', !isActive);
-            t.classList.toggle('text-slate-600', !isActive);
-            t.classList.toggle('dark:text-slate-400', !isActive);
-          });
-
-          flowPanels.forEach((panel) => {
-            panel.classList.toggle('hidden', panel.id !== `panel-${target}`);
+      document.querySelectorAll("#hwFilters .filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#hwFilters .filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          const filter = pill.dataset.filter;
+          document.querySelectorAll("#hwGrid .hw-card").forEach((card) => {
+            const cats = card.dataset.cats.split(" ");
+            card.classList.toggle("hidden", filter !== "all" && !cats.includes(filter));
           });
         });
       });
 
-      // ==========================================
-      // 6. HARDWARE CATEGORY FILTER
-      // ==========================================
-      const hwFilterBtns = document.querySelectorAll('.hw-filter-btn');
-      const hwCards = document.querySelectorAll('.hw-card');
-
-      hwFilterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const filter = btn.dataset.filter;
-
-          hwFilterBtns.forEach((b) => {
-            const active = b.dataset.filter === filter;
-            b.classList.toggle('bg-teal-600', active);
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('bg-slate-200', !active);
-            b.classList.toggle('dark:bg-slate-800', !active);
-            b.classList.toggle('text-slate-700', !active);
-            b.classList.toggle('dark:text-slate-300', !active);
-          });
-
-          hwCards.forEach((card) => {
-            const categories = (card.dataset.category || '').split(' ');
-            const show = filter === 'all' || categories.includes(filter);
-            card.classList.toggle('hidden', !show);
-          });
-        });
-      });
-
-      // ==========================================
-      // 7. 15-MINUTE SETUP CHECKLIST (LOCALSTORAGE)
-      // ==========================================
-      const STORAGE_KEY = 'meshcore-ph-setup-steps';
-      const checkboxes = document.querySelectorAll('.step-checkbox');
-      const progressBar = document.getElementById('progress-bar');
-      const progressLabel = document.getElementById('progress-label');
-      const resetProgressBtn = document.getElementById('reset-progress-btn');
+      const STORAGE_KEY = "meshcore-ph-setup-steps";
+      const stepItems = Array.from(document.querySelectorAll("#stepList .step-item"));
+      const savedSteps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const completeBanner = document.getElementById("completeBanner");
 
       function updateProgress() {
-        const total = checkboxes.length;
-        const checkedSteps = [];
-        checkboxes.forEach((cb) => {
-          if (cb.checked) checkedSteps.push(cb.dataset.step);
+        const checked = [];
+        stepItems.forEach((item) => {
+          const cb = item.querySelector(".step-check");
+          item.classList.toggle("done", cb.checked);
+          if (cb.checked) checked.push(item.dataset.step);
         });
-        const count = checkedSteps.length;
-        const pct = Math.round((count / total) * 100);
-
-        progressBar.style.width = `${pct}%`;
-        progressLabel.textContent = `${count} / ${total} Completed (${pct}%)`;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedSteps));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+        const pct = Math.round((checked.length / stepItems.length) * 100);
+        progressText.textContent = `${checked.length} / ${stepItems.length} Completed (${pct}%)`;
+        progressFill.style.width = pct + "%";
+        completeBanner.classList.toggle("show", checked.length === stepItems.length);
       }
 
-      // Restore saved checklist state
-      try {
-        const savedSteps = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        checkboxes.forEach((cb) => {
-          if (savedSteps.includes(cb.dataset.step)) cb.checked = true;
-        });
-      } catch (e) {
-        // Ignore storage errors
-      }
+      stepItems.forEach((item) => {
+        const cb = item.querySelector(".step-check");
+        if (savedSteps.includes(item.dataset.step)) cb.checked = true;
+        cb.addEventListener("change", updateProgress);
+      });
       updateProgress();
 
-      checkboxes.forEach((cb) => cb.addEventListener('change', updateProgress));
-
-      resetProgressBtn.addEventListener('click', () => {
-        checkboxes.forEach((cb) => (cb.checked = false));
-        updateProgress();
-        showToast('Setup checklist progress reset.');
-      });
-
-      // ==========================================
-      // 8. ROOKIE MISTAKES ACCORDION
-      // ==========================================
-      const accordionBtns = document.querySelectorAll('.accordion-btn');
-      accordionBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-          btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-          const panel = btn.nextElementSibling;
-          if (panel) panel.classList.toggle('hidden', isExpanded);
+      document.querySelectorAll("#mistakesAcc .acc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.parentElement.classList.toggle("open");
         });
       });
     })();
