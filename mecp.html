@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MECP — Mesh Emergency Communication Protocol (MeshCore PH 915.075 MHz)</title>
+  <meta name="description" content="MECP (Mesh Emergency Communication Protocol) guide for MeshCore Philippines: compact 200-byte emergency message syntax, 4 severity levels, 12 categories, 21 languages, interactive packet composer and decoder." />
+  <style>
+    :root {
+      --bg: #0b1117;
+      --bg-elev: #111923;
+      --bg-card: #15202c;
+      --bg-soft: #1b2838;
+      --border: #243447;
+      --text: #e6edf3;
+      --text-muted: #93a4b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-2: #38bdf8;
+      --accent-2-soft: rgba(56, 189, 248, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --nav-h: 64px;
+      --sidebar-w: 255px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f6;
+      --border: #d0d7de;
+      --text: #161d24;
+      --text-muted: #526171;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-2: #0284c7;
+      --accent-2-soft: rgba(2, 132, 199, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.42em;
+      border-radius: 6px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .nav-pill {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .nav-pill:hover { color: var(--text); text-decoration: none; }
+    .nav-pill.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .icon-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .mobile-menu-btn { display: none; }
+
+    /* Mobile Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 150;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      z-index: 160;
+      padding: 18px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+
+    /* Layout */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      padding: 28px 24px 72px;
+    }
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+      align-self: start;
+      max-height: calc(100vh - var(--nav-h) - 40px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .toc-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 8px 10px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .toc-link {
+      display: block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+    }
+    .toc-link:hover { color: var(--text); background: var(--bg-soft); text-decoration: none; }
+    .toc-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 700;
+    }
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 0.84rem;
+    }
+    .sidebar-card h4 { margin: 0 0 6px; font-size: 0.92rem; }
+    .sidebar-card p { margin: 0 0 12px; color: var(--text-muted); }
+
+    .content { min-width: 0; }
+    section { margin-bottom: 42px; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.48rem;
+      letter-spacing: -0.015em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { margin: 20px 0 8px; font-size: 1.08rem; }
+    p { margin: 0 0 14px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #052319; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent-2); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 13%, var(--bg-card)), color-mix(in srgb, var(--accent-2) 10%, var(--bg-card)));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero .lead {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 72ch;
+      margin: 0 0 20px;
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+    }
+    .kpi-lbl {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .kpi-sub { font-size: 0.79rem; color: var(--text-muted); margin-top: 2px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Anatomy Visual */
+    .anatomy-packet {
+      font-family: var(--font-mono);
+      font-size: clamp(0.9rem, 1.8vw, 1.08rem);
+      font-weight: 700;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .tok {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+    .tok-hdr { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: var(--danger-soft); }
+    .tok-code { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 50%, transparent); background: var(--accent-2-soft); }
+    .tok-pax { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
+    .tok-gps { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); }
+
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .anatomy-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .anatomy-item strong { display: block; font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 2px; }
+    .anatomy-item span { color: var(--text-muted); }
+
+    /* Severity Grid */
+    .sev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .sev-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .sev-0 { border-left-color: var(--danger); }
+    .sev-1 { border-left-color: var(--warn); }
+    .sev-2 { border-left-color: var(--accent-2); }
+    .sev-3 { border-left-color: var(--accent); }
+    .sev-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .sev-0 .sev-tag { background: var(--danger-soft); color: var(--danger); }
+    .sev-1 .sev-tag { background: var(--warn-soft); color: var(--warn); }
+    .sev-2 .sev-tag { background: var(--accent-2-soft); color: var(--accent-2); }
+    .sev-3 .sev-tag { background: var(--accent-soft); color: var(--accent); }
+    .sev-card p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Interactive Composer & Decoder */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent-2);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .code-chip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .code-chip code { font-size: 0.76rem; padding: 1px 5px; }
+    .code-chip:hover { border-color: var(--accent-2); }
+    .code-chip.active {
+      background: var(--accent-2-soft);
+      border-color: var(--accent-2);
+      color: var(--text);
+    }
+
+    .packet-out-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .packet-out-str {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-all;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .meter-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .meter-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .meter-bar {
+      height: 7px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .meter-fill.warn { background: var(--warn); }
+    .meter-fill.bad { background: var(--danger); }
+
+    .decoded-box {
+      margin-top: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .decoded-rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .decoded-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+    .decoded-cell .lbl {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    /* Categories & Languages */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .cat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .cat-emoji { font-size: 1.3rem; line-height: 1; }
+    .lang-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .lang-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+    .callout-info { background: var(--accent-2-soft); border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+    .callout-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+    .callout-title { font-weight: 800; margin-bottom: 4px; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg-soft);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--accent);
+      color: #052319;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-switcher { display: none; }
+      .hero { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="icon-btn mobile-menu-btn" id="openDrawerBtn" aria-label="Open navigation">☰ Menu</button>
+      <a class="brand" href="index.html">
+        <span>MeshCore PH</span>
+        <span class="brand-badge">MECP Emergency</span>
+      </a>
+    </div>
+    <nav class="nav-switcher" aria-label="Guide pages">
+      <a class="nav-pill" href="index.html">Idiot's Guide</a>
+      <a class="nav-pill" href="deep-dive.html">Deep Dive</a>
+      <a class="nav-pill" href="repeaters.html">Repeaters</a>
+      <a class="nav-pill active" href="mecp.html">MECP</a>
+    </nav>
+    <div>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong>MeshCore PH Docs</strong>
+      <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-secondary" style="justify-content:center;" href="index.html">Idiot's Guide</a>
+      <a class="btn btn-secondary" style="justify-content:center;" href="deep-dive.html">Deep Dive</a>
+      <a class="btn btn-secondary" style="justify-content:center;" href="repeaters.html">📡 My Repeaters</a>
+      <a class="btn btn-primary" style="justify-content:center;" href="mecp.html">🚨 MECP Protocol</a>
+    </div>
+    <p class="toc-title">On This Page</p>
+    <ul class="toc-list" id="mobileToc"></ul>
+  </aside>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Table of contents">
+      <div>
+        <p class="toc-title">MECP Guide</p>
+        <ul class="toc-list" id="desktopToc">
+          <li><a class="toc-link" href="#what-is-mecp">What is MECP?</a></li>
+          <li><a class="toc-link" href="#syntax">Packet Anatomy</a></li>
+          <li><a class="toc-link" href="#severity">4 Severity Levels</a></li>
+          <li><a class="toc-link" href="#composer">Composer &amp; Decoder</a></li>
+          <li><a class="toc-link" href="#categories">12 Categories (109 Codes)</a></li>
+          <li><a class="toc-link" href="#languages">21 Languages &amp; PH Ops</a></li>
+          <li><a class="toc-link" href="#resources">Official Links &amp; Licenses</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h4>Official MECP Tool</h4>
+        <p>Try the full 109-code Reference Card and 21-language live translator directly on the official MECP site.</p>
+        <a class="btn btn-primary" style="width:100%;justify-content:center;" href="https://mecp.radio/" target="_blank" rel="noopener">Open mecp.radio ↗</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="hero">
+        <div class="eyebrow">🚨 Open Disaster Protocol • mecp.radio • CC0 Public Domain</div>
+        <h1>MECP — Mesh Emergency Communication Protocol</h1>
+        <p class="lead">
+          When typhoons, earthquakes, or grid failures take cell towers offline, LoRa mesh radios only carry tiny text payloads—often under 200 bytes. <strong>MECP</strong> encodes structured distress, weather, supply, and coordination reports into compact ASCII strings understood across <strong>21 languages</strong>, riding straight over standard MeshCore channels with zero firmware changes.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a class="btn btn-primary" href="https://mecp.radio/" target="_blank" rel="noopener">🌐 Open Official mecp.radio ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/mecp-org/MECP" target="_blank" rel="noopener">📦 GitHub: mecp-org/MECP ↗</a>
+          <a class="btn btn-secondary" href="#composer">🛠 Packet Composer &amp; Decoder ↓</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid" aria-label="MECP protocol highlights">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Standardized Codes</div>
+          <div class="kpi-val">109</div>
+          <div class="kpi-sub">Across 12 emergency &amp; ops categories</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Severity Levels</div>
+          <div class="kpi-val">0 – 3</div>
+          <div class="kpi-sub">MAYDAY, URGENT, SAFETY, ROUTINE</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Languages</div>
+          <div class="kpi-val">21</div>
+          <div class="kpi-sub">Instant local-language decoding</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Target Budget</div>
+          <div class="kpi-val">&le; 200 B</div>
+          <div class="kpi-sub">Fits MeshCore (~133 B channel text)</div>
+        </div>
+      </div>
+
+      <!-- 1. What is MECP -->
+      <section id="what-is-mecp">
+        <h2>What is MECP?</h2>
+        <p>
+          <strong>MECP (Mesh Emergency Communication Protocol)</strong> is an open, public-domain text encoding designed specifically for bandwidth-constrained LoRa mesh networks. Instead of sending verbose, error-prone prose that eats up airtime and breaks across language barriers, a sender transmits a structured line starting with <code>MECP/&lt;severity&gt;/</code> followed by short standardized codes, optional headcount, GPS coordinates, UTC time, and a language hint.
+        </p>
+        <p>
+          Because MECP packets are plain text, they travel natively across any MeshCore channel on the Philippines <code>915.075 MHz / 62.5 kHz / SF7</code> preset and relay cleanly through standard MeshCore repeaters—even if intermediate nodes know nothing about MECP.
+        </p>
+      </section>
+
+      <!-- 2. Packet Anatomy -->
+      <section id="syntax">
+        <h2>Packet Anatomy</h2>
+        <p>Here is the official reference example from <a href="https://mecp.radio/" target="_blank" rel="noopener">mecp.radio</a>—packed into just <strong>48 bytes</strong>:</p>
+        <div class="card">
+          <div class="anatomy-packet" aria-label="Example MECP packet breakdown">
+            <span class="tok tok-hdr">MECP/0/</span>
+            <span class="tok tok-code">M01</span>
+            <span class="tok tok-code">M02</span>
+            <span class="tok tok-code">T04</span>
+            <span class="tok tok-pax">3pax</span>
+            <span class="tok tok-gps">48.8566,2.3522</span>
+            <span class="tok">@1430</span>
+            <span class="tok">@en</span>
+          </div>
+          <div class="anatomy-grid">
+            <div class="anatomy-item">
+              <strong>MECP/0/</strong>
+              <span>Protocol prefix + Severity <code>0</code> (MAYDAY).</span>
+            </div>
+            <div class="anatomy-item">
+              <strong>M01 M02 T04</strong>
+              <span>Standardized codes: Injury (<code>M01</code>) + Unconscious (<code>M02</code>) + Road blocked (<code>T04</code>).</span>
+            </div>
+            <div class="anatomy-item">
+              <strong>3pax</strong>
+              <span>Number of affected or present people (3 persons).</span>
+            </div>
+            <div class="anatomy-item">
+              <strong>48.8566,2.3522</strong>
+              <span>Decimal GPS coordinates (latitude,longitude).</span>
+            </div>
+            <div class="anatomy-item">
+              <strong>@1430</strong>
+              <span>UTC timestamp (<code>HHMM</code>) when the report was composed.</span>
+            </div>
+            <div class="anatomy-item">
+              <strong>@en</strong>
+              <span>Optional sender language hint (ISO 639-1 code).</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Severity Levels -->
+      <section id="severity">
+        <h2>4 Severity Levels</h2>
+        <div class="sev-grid">
+          <div class="sev-card sev-0">
+            <span class="sev-tag">MECP/0/ — MAYDAY</span>
+            <p>Immediate threat to life, grave injury, trapped victims, or urgent search-and-rescue dispatch.</p>
+          </div>
+          <div class="sev-card sev-1">
+            <span class="sev-tag">MECP/1/ — URGENT</span>
+            <p>Time-sensitive medical needs, active flooding, damaged infrastructure, or critical water/supply shortages.</p>
+          </div>
+          <div class="sev-card sev-2">
+            <span class="sev-tag">MECP/2/ — SAFETY</span>
+            <p>Approaching severe weather, shelter-in-place status, hazard advisories, and perimeter updates.</p>
+          </div>
+          <div class="sev-card sev-3">
+            <span class="sev-tag">MECP/3/ — ROUTINE</span>
+            <p>Scheduled check-ins, drills/tests, camp status, and everyday mesh coordination.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Composer & Decoder -->
+      <section id="composer">
+        <h2>Interactive MECP Composer &amp; Decoder</h2>
+        <p>Build a valid MECP packet, check its byte footprint against both the <strong>200-byte MECP limit</strong> and <strong>MeshCore's ~133-byte usable channel payload</strong>, or paste any incoming <code>MECP/...</code> string below to inspect its fields. For the complete 109-code reference and 21-language translator, open <a href="https://mecp.radio/" target="_blank" rel="noopener">mecp.radio</a>.</p>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary" id="presetOfficial" style="padding:7px 12px;font-size:0.82rem;">📄 Official MAYDAY Example</button>
+            <button type="button" class="btn btn-secondary" id="presetPhFlood" style="padding:7px 12px;font-size:0.82rem;">🌧 PH Flood / Medical Sample</button>
+            <button type="button" class="btn btn-secondary" id="presetRoutine" style="padding:7px 12px;font-size:0.82rem;">✅ Routine Check-In</button>
+            <button type="button" class="btn btn-secondary" id="btnNowUtc" style="padding:7px 12px;font-size:0.82rem;margin-left:auto;">🕒 Set Current UTC</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="mecpSev">Severity Level</label>
+              <select id="mecpSev">
+                <option value="0">0 — MAYDAY</option>
+                <option value="1">1 — URGENT</option>
+                <option value="2">2 — SAFETY</option>
+                <option value="3">3 — ROUTINE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mecpCodes">MECP Codes (space-separated)</label>
+              <input id="mecpCodes" type="text" value="M01 M02 T04" placeholder="e.g. M01 M02 T04" />
+            </div>
+            <div class="field">
+              <label for="mecpPax">People (optional)</label>
+              <input id="mecpPax" type="number" min="0" max="9999" value="3" placeholder="e.g. 3" />
+            </div>
+            <div class="field">
+              <label for="mecpCoords">GPS lat,lon (optional)</label>
+              <input id="mecpCoords" type="text" value="48.8566,2.3522" placeholder="e.g. 14.6625,120.9567" />
+            </div>
+            <div class="field">
+              <label for="mecpUtc">UTC Time HHMM (optional)</label>
+              <input id="mecpUtc" type="text" maxlength="4" value="1430" placeholder="e.g. 1430" />
+            </div>
+            <div class="field">
+              <label for="mecpLang">Language Hint (optional)</label>
+              <input id="mecpLang" type="text" maxlength="5" value="en" placeholder="e.g. en" />
+            </div>
+          </div>
+
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">
+            Quick-Toggle Verified Codes (add any other code from the <a href="https://mecp.radio/" target="_blank" rel="noopener">mecp.radio Reference Card</a> above)
+          </div>
+          <div class="chip-row" id="mecpChipRow">
+            <button type="button" class="code-chip" data-code="M01"><code>M01</code> Injury</button>
+            <button type="button" class="code-chip" data-code="M02"><code>M02</code> Unconscious</button>
+            <button type="button" class="code-chip" data-code="T04"><code>T04</code> Road blocked</button>
+            <button type="button" class="code-chip" data-code="S01"><code>S01</code> Supplies / food</button>
+            <button type="button" class="code-chip" data-code="P01"><code>P01</code> Stranded</button>
+          </div>
+
+          <div class="packet-out-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.76rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Generated MECP Packet</span>
+              <button type="button" class="btn btn-primary" id="copyMecpBtn" style="padding:6px 12px;font-size:0.82rem;">📋 Copy Packet</button>
+            </div>
+            <div class="packet-out-str" id="mecpOut">MECP/0/M01 M02 T04 3pax 48.8566,2.3522 @1430 @en</div>
+            <div class="meter-wrap">
+              <div class="meter-box">
+                <div style="display:flex;justify-content:space-between;">
+                  <span>MECP Spec Limit</span>
+                  <strong id="meterSpecTxt">48 / 200 bytes</strong>
+                </div>
+                <div class="meter-bar"><div class="meter-fill" id="meterSpecBar" style="width:24%;"></div></div>
+              </div>
+              <div class="meter-box">
+                <div style="display:flex;justify-content:space-between;">
+                  <span>MeshCore Channel Safe Budget</span>
+                  <strong id="meterMcTxt">48 / 133 bytes</strong>
+                </div>
+                <div class="meter-bar"><div class="meter-fill" id="meterMcBar" style="width:36%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="decoded-box">
+            <div class="field" style="margin-bottom:8px;">
+              <label for="mecpDecodeInput">Paste Any MECP Packet to Decode &amp; Inspect</label>
+              <input id="mecpDecodeInput" type="text" value="MECP/0/M01 M02 T04 3pax 48.8566,2.3522 @1430 @en" />
+            </div>
+            <div id="mecpDecodeStatus" style="font-size:0.84rem;font-weight:700;"></div>
+            <div class="decoded-rows" id="mecpDecodedGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 12 Categories -->
+      <section id="categories">
+        <h2>12 Standardized Categories (109 Codes)</h2>
+        <p>MECP organizes its 109 codes into 12 domain categories covering emergency rescue, weather hazards, logistics, coordination, drills, and routine beacons. Consult the interactive Reference Card on <a href="https://mecp.radio/" target="_blank" rel="noopener">mecp.radio</a> for the complete up-to-date code list.</p>
+        <div class="cat-grid">
+          <div class="cat-card"><span class="cat-emoji">⚕️</span><span>Medical</span></div>
+          <div class="cat-card"><span class="cat-emoji">⚠️</span><span>Terrain / Infrastructure</span></div>
+          <div class="cat-card"><span class="cat-emoji">⛈️</span><span>Weather / Environment</span></div>
+          <div class="cat-card"><span class="cat-emoji">📦</span><span>Supplies</span></div>
+          <div class="cat-card"><span class="cat-emoji">📍</span><span>Position / Movement</span></div>
+          <div class="cat-card"><span class="cat-emoji">📡</span><span>Coordination</span></div>
+          <div class="cat-card"><span class="cat-emoji">✅</span><span>Response</span></div>
+          <div class="cat-card"><span class="cat-emoji">🚧</span><span>Drill / Test</span></div>
+          <div class="cat-card"><span class="cat-emoji">☕</span><span>Life / Leisure</span></div>
+          <div class="cat-card"><span class="cat-emoji">🚨</span><span>Threat / Security</span></div>
+          <div class="cat-card"><span class="cat-emoji">🤝</span><span>Have / Offer Resources</span></div>
+          <div class="cat-card"><span class="cat-emoji">📶</span><span>Beacon</span></div>
+        </div>
+      </section>
+
+      <!-- 6. 21 Languages & Philippine MeshCore Operations -->
+      <section id="languages">
+        <h2>21 Supported Languages &amp; Using MECP on MeshCore PH</h2>
+        <p>Every MECP code maps to community-maintained language tables across 21 languages:</p>
+        <div class="lang-list" aria-label="21 MECP supported languages">
+          <span class="lang-pill">🇨🇿 Čeština (Czech)</span>
+          <span class="lang-pill">🇳🇱 Nederlands (Dutch)</span>
+          <span class="lang-pill">🇬🇧 English</span>
+          <span class="lang-pill">🇮🇷 فارسی (Farsi)</span>
+          <span class="lang-pill">🇫🇷 Français (French)</span>
+          <span class="lang-pill">🇩🇪 Deutsch (German)</span>
+          <span class="lang-pill">🇬🇷 Ελληνικά (Greek)</span>
+          <span class="lang-pill">🇮🇹 Italiano (Italian)</span>
+          <span class="lang-pill">🇯🇵 日本語 (Japanese)</span>
+          <span class="lang-pill">🇳🇴 Norsk (Norwegian)</span>
+          <span class="lang-pill">🇵🇱 Polski (Polish)</span>
+          <span class="lang-pill">🇵🇹 Português (Portuguese)</span>
+          <span class="lang-pill">🇷🇺 Русский (Russian)</span>
+          <span class="lang-pill">🇷🇸 Српски (Serbian)</span>
+          <span class="lang-pill">🇨🇳 简体中文 (Simplified Chinese)</span>
+          <span class="lang-pill">🇸🇰 Slovenčina (Slovak)</span>
+          <span class="lang-pill">🇪🇸 Español (Spanish)</span>
+          <span class="lang-pill">🇸🇪 Svenska (Swedish)</span>
+          <span class="lang-pill">🇹🇼 繁體中文 (Traditional Chinese)</span>
+          <span class="lang-pill">🇹🇷 Türkçe (Turkish)</span>
+          <span class="lang-pill">🇺🇦 Українська (Ukrainian)</span>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">🇵🇭 Tip for MeshCore Philippines Operators</div>
+          <ul style="margin:6px 0 0;padding-left:20px;">
+            <li><strong>Airtime efficiency on 915.075 MHz:</strong> A 50-byte MECP packet uses a fraction of the Time-on-Air of a long chat paragraph, leaving channel capacity open for neighboring stations during typhoon or earthquake drills.</li>
+            <li><strong>MeshCore channel text limit:</strong> MeshCore channel messages cap at 160 bytes total including your node name and <code>": "</code> prefix (~133 bytes usable). Keeping MECP strings short guarantees clean single-packet delivery.</li>
+            <li><strong>Want Filipino / Tagalog support?</strong> MECP language files are open under <code>CC BY 4.0</code>—PH community contributors can submit a Tagalog translation via <code>CONTRIBUTING.md</code> on <a href="https://github.com/mecp-org/MECP" target="_blank" rel="noopener">github.com/mecp-org/MECP</a>.</li>
+          </ul>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">🚧 Always Tag Practice Exercises Clearly</div>
+          During community net checks or drills on Philippine public channels, use <strong>Severity <code>3</code> (ROUTINE)</strong> and include a Drill/Test code—never broadcast live <code>MECP/0/</code> MAYDAY packets during non-emergency tests.
+        </div>
+      </section>
+
+      <!-- 7. Official Links & Licensing -->
+      <section id="resources">
+        <h2>Official Links &amp; Licensing</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Resource / Component</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Official Website &amp; Live 21-Language Demo</strong></td>
+                <td><a href="https://mecp.radio/" target="_blank" rel="noopener">https://mecp.radio/</a></td>
+              </tr>
+              <tr>
+                <td><strong>Protocol Spec &amp; Web Tool Repository</strong></td>
+                <td><a href="https://github.com/mecp-org/MECP" target="_blank" rel="noopener">https://github.com/mecp-org/MECP</a></td>
+              </tr>
+              <tr>
+                <td><strong>Mobile App (React Native / Expo)</strong></td>
+                <td><a href="https://github.com/mecp-org/mecp-app" target="_blank" rel="noopener">https://github.com/mecp-org/mecp-app</a></td>
+              </tr>
+              <tr>
+                <td><strong>Protocol Specification License</strong></td>
+                <td><code>CC0 1.0</code> (Public Domain — free to implement in any radio, app, or bridge)</td>
+              </tr>
+              <tr>
+                <td><strong>Language Files License</strong></td>
+                <td><code>CC BY 4.0</code></td>
+              </tr>
+              <tr>
+                <td><strong>Original Implementation License</strong></td>
+                <td><code>scoped MIT</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <span>MeshCore Philippines • 915.075 MHz (Max 250 mW / 23.98 dBm)</span>
+        <span><a href="index.html">Idiot's Guide</a> • <a href="deep-dive.html">Deep Dive</a> • <a href="repeaters.html">My Repeaters</a> • <a href="https://mecp.radio/" target="_blank" rel="noopener">mecp.radio ↗</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // Theme sync across all pages
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      function applyTheme(t) {
+        root.setAttribute("data-theme", t);
+        themeBtn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+        localStorage.setItem("meshcore-ph-theme", t);
+        localStorage.setItem("theme", t);
+      }
+      applyTheme(localStorage.getItem("meshcore-ph-theme") || localStorage.getItem("theme") || "dark");
+      themeBtn.addEventListener("click", () => {
+        applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Mobile drawer + TOC clone
+      const drawer = document.getElementById("mobileDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      document.getElementById("mobileToc").innerHTML = document.getElementById("desktopToc").innerHTML;
+      function setDrawer(open) {
+        drawer.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+      }
+      document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawer(false));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll("#mobileToc a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
+
+      // Active TOC highlight
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+      const tocLinks = Array.from(document.querySelectorAll("#desktopToc .toc-link"));
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            tocLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+          }
+        });
+      }, { rootMargin: "-20% 0px -65% 0px" });
+      sections.forEach((s) => obs.observe(s));
+
+      // Toast
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      // Known verified code dictionary
+      const KNOWN_CODES = {
+        M01: "⚕️ Injury",
+        M02: "⚕️ Unconscious person",
+        T04: "⚠️ Road blocked",
+        S01: "📦 Supplies / food needed",
+        P01: "📍 Stranded"
+      };
+      const SEV_META = {
+        "0": { name: "MAYDAY", color: "var(--danger)" },
+        "1": { name: "URGENT", color: "var(--warn)" },
+        "2": { name: "SAFETY", color: "var(--accent-2)" },
+        "3": { name: "ROUTINE", color: "var(--accent)" }
+      };
+
+      const elSev = document.getElementById("mecpSev");
+      const elCodes = document.getElementById("mecpCodes");
+      const elPax = document.getElementById("mecpPax");
+      const elCoords = document.getElementById("mecpCoords");
+      const elUtc = document.getElementById("mecpUtc");
+      const elLang = document.getElementById("mecpLang");
+      const elOut = document.getElementById("mecpOut");
+      const elDecodeInput = document.getElementById("mecpDecodeInput");
+
+      function parseCodesList() {
+        return elCodes.value.toUpperCase().split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+      }
+
+      function syncChips() {
+        const active = new Set(parseCodesList());
+        document.querySelectorAll("#mecpChipRow .code-chip").forEach((btn) => {
+          btn.classList.toggle("active", active.has(btn.dataset.code));
+        });
+      }
+
+      function updateMeter(bytes) {
+        const specPct = Math.min(100, (bytes / 200) * 100);
+        const mcPct = Math.min(100, (bytes / 133) * 100);
+        document.getElementById("meterSpecTxt").textContent = `${bytes} / 200 bytes`;
+        document.getElementById("meterMcTxt").textContent = `${bytes} / 133 bytes`;
+        const b1 = document.getElementById("meterSpecBar");
+        const b2 = document.getElementById("meterMcBar");
+        b1.style.width = `${specPct}%`;
+        b2.style.width = `${mcPct}%`;
+        b1.className = "meter-fill" + (bytes > 200 ? " bad" : bytes > 160 ? " warn" : "");
+        b2.className = "meter-fill" + (bytes > 133 ? " bad" : bytes > 110 ? " warn" : "");
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function decodePacket(rawStr) {
+        const statusEl = document.getElementById("mecpDecodeStatus");
+        const gridEl = document.getElementById("mecpDecodedGrid");
+        const s = rawStr.trim();
+        const m = s.match(/^MECP\/([0-3])\/(.*)$/i);
+        if (!m) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "Invalid MECP header — expected MECP/<0-3>/...";
+          gridEl.innerHTML = "";
+          return;
+        }
+        const sev = m[1];
+        const body = m[2].trim();
+        const tokens = body ? body.split(/\s+/) : [];
+        const codes = [];
+        let pax = null;
+        let coords = null;
+        let utc = null;
+        let lang = null;
+        const extra = [];
+
+        tokens.forEach((t) => {
+          if (/^[A-Z]\d{2}$/i.test(t)) {
+            codes.push(t.toUpperCase());
+          } else if (/^\d+pax$/i.test(t)) {
+            pax = t.toLowerCase();
+          } else if (/^-?\d{1,2}\.\d+,-?\d{1,3}\.\d+$/.test(t)) {
+            coords = t;
+          } else if (/^@\d{4}$/.test(t)) {
+            utc = t.slice(1) + " UTC";
+          } else if (/^@[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(t)) {
+            lang = t.slice(1).toLowerCase();
+          } else {
+            extra.push(t);
+          }
+        });
+
+        const bytes = new TextEncoder().encode(s).length;
+        const sevInfo = SEV_META[sev];
+        statusEl.style.color = sevInfo.color;
+        statusEl.textContent = `Valid MECP Packet • Severity ${sev} (${sevInfo.name}) • ${bytes} bytes`;
+
+        const codeHtml = codes.length
+          ? codes.map((c) => `<div><code>${c}</code> ${KNOWN_CODES[c] || "Standard MECP code"}</div>`).join("")
+          : "<span style='color:var(--text-muted);'>None</span>";
+
+        let gpsHtml = "<span style='color:var(--text-muted);'>Not included</span>";
+        if (coords) {
+          const [lat, lon] = coords.split(",");
+          gpsHtml = `<code>${escapeHtml(coords)}</code><div style="margin-top:4px;"><a href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(lat)}&mlon=${encodeURIComponent(lon)}#map=15/${encodeURIComponent(lat)}/${encodeURIComponent(lon)}" target="_blank" rel="noopener">Open in OpenStreetMap ↗</a></div>`;
+        }
+
+        gridEl.innerHTML = `
+          <div class="decoded-cell">
+            <span class="lbl">Severity</span>
+            <strong style="color:${sevInfo.color};">${sev} — ${sevInfo.name}</strong>
+          </div>
+          <div class="decoded-cell">
+            <span class="lbl">MECP Codes (${codes.length})</span>
+            ${codeHtml}
+          </div>
+          <div class="decoded-cell">
+            <span class="lbl">People / Headcount</span>
+            <strong>${pax ? escapeHtml(pax) : "<span style='color:var(--text-muted);font-weight:500;'>Not specified</span>"}</strong>
+          </div>
+          <div class="decoded-cell">
+            <span class="lbl">GPS Coordinates</span>
+            ${gpsHtml}
+          </div>
+          <div class="decoded-cell">
+            <span class="lbl">Timestamp &amp; Language</span>
+            <div>${utc ? `<code>@${escapeHtml(utc)}</code>` : "<span style='color:var(--text-muted);'>No UTC time</span>"}</div>
+            <div style="margin-top:4px;">${lang ? `Language hint: <code>@${escapeHtml(lang)}</code>` : "<span style='color:var(--text-muted);'>No language hint</span>"}</div>
+          </div>
+          ${extra.length ? `<div class="decoded-cell"><span class="lbl">Free-Text / Notes</span><code>${escapeHtml(extra.join(" "))}</code></div>` : ""}
+        `;
+      }
+
+      function buildPacket() {
+        const parts = [];
+        const codes = parseCodesList();
+        if (codes.length) parts.push(codes.join(" "));
+        const paxVal = parseInt(elPax.value, 10);
+        if (!isNaN(paxVal) && paxVal > 0) parts.push(`${paxVal}pax`);
+        const coordsVal = elCoords.value.trim().replace(/\s+/g, "");
+        if (coordsVal) parts.push(coordsVal);
+        const utcVal = elUtc.value.trim().replace(/\D/g, "").slice(0, 4);
+        if (utcVal.length === 4) parts.push(`@${utcVal}`);
+        const langVal = elLang.value.trim().replace(/^@/, "").toLowerCase();
+        if (langVal) parts.push(`@${langVal}`);
+
+        const pkt = `MECP/${elSev.value}/${parts.join(" ")}`;
+        elOut.textContent = pkt;
+        elDecodeInput.value = pkt;
+        updateMeter(new TextEncoder().encode(pkt).length);
+        syncChips();
+        decodePacket(pkt);
+      }
+
+      document.querySelectorAll("#mecpChipRow .code-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.dataset.code;
+          const list = parseCodesList();
+          const idx = list.indexOf(code);
+          if (idx >= 0) list.splice(idx, 1);
+          else list.push(code);
+          elCodes.value = list.join(" ");
+          buildPacket();
+        });
+      });
+
+      [elSev, elCodes, elPax, elCoords, elUtc, elLang].forEach((el) => el.addEventListener("input", buildPacket));
+
+      elDecodeInput.addEventListener("input", () => {
+        const val = elDecodeInput.value.trim();
+        updateMeter(new TextEncoder().encode(val).length);
+        decodePacket(val);
+      });
+
+      document.getElementById("copyMecpBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(elOut.textContent);
+          showToast("Copied MECP packet!");
+        } catch {
+          showToast(elOut.textContent);
+        }
+      });
+
+      document.getElementById("btnNowUtc").addEventListener("click", () => {
+        const now = new Date();
+        const hh = String(now.getUTCHours()).padStart(2, "0");
+        const mm = String(now.getUTCMinutes()).padStart(2, "0");
+        elUtc.value = hh + mm;
+        buildPacket();
+        showToast(`Set UTC timestamp to @${hh}${mm}`);
+      });
+
+      document.getElementById("presetOfficial").addEventListener("click", () => {
+        elSev.value = "0";
+        elCodes.value = "M01 M02 T04";
+        elPax.value = "3";
+        elCoords.value = "48.8566,2.3522";
+        elUtc.value = "1430";
+        elLang.value = "en";
+        buildPacket();
+      });
+
+      document.getElementById("presetPhFlood").addEventListener("click", () => {
+        elSev.value = "1";
+        elCodes.value = "M01 T04 S01";
+        elPax.value = "4";
+        elCoords.value = "14.6625,120.9567";
+        elUtc.value = "0630";
+        elLang.value = "en";
+        buildPacket();
+      });
+
+      document.getElementById("presetRoutine").addEventListener("click", () => {
+        elSev.value = "3";
+        elCodes.value = "";
+        elPax.value = "";
+        elCoords.value = "14.5547,121.0244";
+        elUtc.value = "0800";
+        elLang.value = "en";
+        buildPacket();
+      });
+
+      buildPacket();
+    })();
+  </script>
+</body>
+</html>

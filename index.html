@@ -625,6 +625,7 @@
       <a class="nav-pill active" href="index.html">Idiot's Guide</a>
       <a class="nav-pill" href="deep-dive.html">Deep Dive</a>
       <a class="nav-pill" href="repeaters.html">Repeaters</a>
+      <a class="nav-pill" href="mecp.html">MECP</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
@@ -640,7 +641,8 @@
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
       <a class="btn btn-primary" style="flex:1;justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
       <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
-      <a class="btn btn-secondary" style="width:100%;justify-content:center;padding:8px;" href="repeaters.html">📡 My Repeaters</a>
+      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="repeaters.html">📡 Repeaters</a>
+      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="mecp.html">🚨 MECP</a>
     </div>
     <p class="toc-title">On This Page</p>
     <ul class="toc-list" id="mobileToc"></ul>
@@ -667,6 +669,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;">
           <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="deep-dive.html">Open Deep Dive →</a>
           <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="repeaters.html">📡 My Repeaters →</a>
+          <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="mecp.html">🚨 MECP Emergency →</a>
         </div>
       </div>
     </aside>
@@ -998,7 +1001,7 @@
             <span id="progressText">0 / 5 Completed</span>
           </div>
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="complete-banner" id="completeBanner">🎉 Mabuhay! Your Philippine MeshCore node is live on 915.075 MHz. Ready for the <a href="deep-dive.html">Deep Dive</a> • <a href="repeaters.html">My Repeaters →</a>?</div>
+          <div class="complete-banner" id="completeBanner">🎉 Mabuhay! Your Philippine MeshCore node is live on 915.075 MHz. Ready for the <a href="deep-dive.html">Deep Dive</a> • <a href="repeaters.html">My Repeaters</a> • <a href="mecp.html">MECP →</a>?</div>
         </div>
 
         <div class="step-list" id="stepList">
@@ -1143,6 +1146,10 @@
           <a class="bridge-card" href="repeaters.html">
             <strong>📡 Personal Repeater List →</strong>
             <p>Dedicated directory of your own repeaters with public keys, 1B/2B/3B prefixes, and optional site/hardware metadata.</p>
+          </a>
+          <a class="bridge-card" href="mecp.html">
+            <strong>🚨 MECP Emergency Protocol →</strong>
+            <p>Compact LoRa emergency message format (mecp.radio) with interactive composer, decoder, and MeshCore byte checker.</p>
           </a>
           <a class="bridge-card" href="deep-dive.html#rf-comparator">
             <strong>📶 915.075 MHz RF &amp; Airtime →</strong>
