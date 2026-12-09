@@ -652,8 +652,9 @@
       </a>
     </div>
     <nav class="nav-switcher" aria-label="Guide pages">
-      <a class="nav-pill" href="index.html">← Idiot's Guide</a>
+      <a class="nav-pill" href="index.html">Idiot's Guide</a>
       <a class="nav-pill active" href="deep-dive.html">Deep Dive</a>
+      <a class="nav-pill" href="repeaters.html">Repeaters</a>
     </nav>
     <div>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
@@ -666,9 +667,10 @@
       <strong>Deep Dive Navigation</strong>
       <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:18px;">
-      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="index.html">← Idiot's Guide</a>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
       <a class="btn btn-primary" style="flex:1;justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
+      <a class="btn btn-secondary" style="width:100%;justify-content:center;padding:8px;" href="repeaters.html">📡 My Repeaters</a>
     </div>
     <p class="toc-title">Sections</p>
     <ul class="toc-list" id="mobileToc"></ul>
@@ -690,7 +692,10 @@
       <div class="sidebar-card">
         <h4>New to MeshCore?</h4>
         <p>Start with the beginner setup walkthrough, PH 915.075 MHz quick preset, and hardware guide first.</p>
-        <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="index.html">← Back to Idiot's Guide</a>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="index.html">← Back to Idiot's Guide</a>
+          <a class="btn btn-secondary" style="width:100%;justify-content:center;" href="repeaters.html">📡 My Repeaters →</a>
+        </div>
       </div>
     </aside>
 
@@ -867,7 +872,7 @@
             </div>
             <div class="field">
               <label for="mxLookup">Check / Highlight Public Key Prefix</label>
-              <input id="mxLookup" type="text" placeholder="e.g. ABE3, ABEF8E, or full 64-hex key" maxlength="64" />
+              <input id="mxLookup" type="text" placeholder="e.g. 1A2B, 1A2B3C, or full 64-hex key" maxlength="64" />
             </div>
             <div class="field">
               <label for="mxParentInput">Parent Prefix Slice (for 2B / 3B Zoom)</label>
@@ -879,7 +884,7 @@
             <label for="mxCustomKeys" style="display:block;font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">
               Paste Repeater Public Keys or Hex Prefixes (one per line: <code>HEX_KEY Optional-Name</code>)
             </label>
-            <textarea id="mxCustomKeys" class="matrix-textarea" placeholder="ABE3391EAE657B7BF0C6C18DFCB4D577B7F1BB4C0F5C118FC3671D84229238F4 4G1IYM_MalCal&#10;ABE631DBF727F64FBB1B68FC2B120EBA264A1BCBD3F6384BF5BBBA7158F81B7E 4G1IYM_Navotas"></textarea>
+            <textarea id="mxCustomKeys" class="matrix-textarea" placeholder="1A2B3C... Example-Node-1&#10;4D5E6F... Example-Node-2"></textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;">
               <span style="font-size:0.8rem;color:var(--text-muted);">Accepts 6–64 hex chars per line (first 1, 2, or 3 bytes extracted automatically).</span>
               <button class="btn btn-primary" id="mxApplyCustomBtn" type="button" style="padding:7px 14px;font-size:0.84rem;">Apply Custom Keys</button>
@@ -926,8 +931,8 @@
 
           <div id="mxDirectoryWrap" style="margin-top:22px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <h3 style="margin:0;">Registered Repeater Directory (<span id="mxDirCount">5</span>)</h3>
-              <span style="font-size:0.82rem;color:var(--text-muted);">Click any 1B / 2B / 3B prefix badge to jump straight to that cell in the matrix above</span>
+              <h3 style="margin:0;">Loaded Repeaters (<span id="mxDirCount">5</span>)</h3>
+              <a class="btn btn-secondary" href="repeaters.html" style="padding:6px 12px;font-size:0.8rem;">Open Dedicated Repeaters Page →</a>
             </div>
             <div class="table-wrap">
               <table>
@@ -1260,31 +1265,46 @@
                 "name": "4G1IYM_MalCal",
                 "visibility": "Public",
                 "category": "Personal repeaters",
-                "public_key": "ABE3391EAE657B7BF0C6C18DFCB4D577B7F1BB4C0F5C118FC3671D84229238F4"
+                "public_key": "ABE3391EAE657B7BF0C6C18DFCB4D577B7F1BB4C0F5C118FC3671D84229238F4",
+                "location": "",
+                "antenna_height": "",
+                "hardware_model": ""
         },
         {
                 "name": "4G1IYM_Navotas",
                 "visibility": "Public",
                 "category": "Personal repeaters",
-                "public_key": "ABE631DBF727F64FBB1B68FC2B120EBA264A1BCBD3F6384BF5BBBA7158F81B7E"
+                "public_key": "ABE631DBF727F64FBB1B68FC2B120EBA264A1BCBD3F6384BF5BBBA7158F81B7E",
+                "location": "",
+                "antenna_height": "",
+                "hardware_model": ""
         },
         {
                 "name": "4G1IYM_CGC Caloocan",
                 "visibility": "Public",
                 "category": "Personal repeaters",
-                "public_key": "ABE532A6A29274B9AE7CA0DE4F9F7AFF23931C24D9F1E988B61108C1F470890F"
+                "public_key": "ABE532A6A29274B9AE7CA0DE4F9F7AFF23931C24D9F1E988B61108C1F470890F",
+                "location": "",
+                "antenna_height": "",
+                "hardware_model": ""
         },
         {
                 "name": "4G1IYM_BGC",
                 "visibility": "Public",
                 "category": "Personal repeaters",
-                "public_key": "ABE79921559A8FF46D0CF519015084F8BC321F10721589B74BAB4B8B92F787AB"
+                "public_key": "ABE79921559A8FF46D0CF519015084F8BC321F10721589B74BAB4B8B92F787AB",
+                "location": "",
+                "antenna_height": "",
+                "hardware_model": ""
         },
         {
                 "name": "4G1IYM_PMCI",
                 "visibility": "Public",
                 "category": "Personal repeaters",
-                "public_key": "ABEF8ED093F529BBC78BC3D6DE6CB272779E15814B312016D71E5B85A9913091"
+                "public_key": "ABEF8ED093F529BBC78BC3D6DE6CB272779E15814B312016D71E5B85A9913091",
+                "location": "",
+                "antenna_height": "",
+                "hardware_model": ""
         }
 ];
 
@@ -1304,6 +1324,9 @@
           visibility: item.visibility || "Public",
           category: item.category || "Personal repeaters",
           public_key: rawKey || hex6,
+          location: String(item.location || "").trim(),
+          antenna_height: String(item.antenna_height || item.antennaHeight || "").trim(),
+          hardware_model: String(item.hardware_model || item.hardwareModel || item.hardware || "").trim(),
           hex6
         };
       }
@@ -1644,10 +1667,6 @@
             rebuildSimFleet();
           } else {
             mxSource = "custom";
-            const ta = document.getElementById("mxCustomKeys");
-            if (!ta.value.trim()) {
-              ta.value = mxRegistryFleet.map((n) => `${n.public_key} ${n.name}`).join("\n");
-            }
             syncMatrixUI();
           }
         });
@@ -1706,7 +1725,10 @@
             name: n.name,
             visibility: n.visibility,
             category: n.category,
-            public_key: n.public_key
+            public_key: n.public_key,
+            location: n.location || "",
+            antenna_height: n.antenna_height || "",
+            hardware_model: n.hardware_model || ""
           }))
         };
         const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
@@ -1759,6 +1781,16 @@
           statusEl.textContent = `Loaded ${mxRegistryFleet.length} built-in repeaters`;
         }
         activateRegistryFleet();
+        const params = new URLSearchParams(window.location.search);
+        const qBytes = parseInt(params.get("bytes") || "", 10);
+        const qPrefix = (params.get("prefix") || "").toUpperCase().replace(/[^0-9A-F]/g, "");
+        if ([1, 2, 3].includes(qBytes) && qPrefix.length >= qBytes * 2) {
+          mxByteMode = qBytes;
+          if (qBytes === 2) mxParent1 = qPrefix.slice(0, 2);
+          if (qBytes === 3) { mxParent1 = qPrefix.slice(0, 2); mxParent2 = qPrefix.slice(0, 4); }
+          mxSelectedKey = qPrefix.slice(0, qBytes * 2);
+          syncMatrixUI();
+        }
       }
       initRegistry();
 
