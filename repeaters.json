@@ -1,0 +1,36 @@
+{
+  "network": "MeshCore Philippines (915.075 MHz)",
+  "updated": "2026-12-09",
+  "repeaters": [
+    {
+      "name": "4G1IYM_MalCal",
+      "visibility": "Public",
+      "category": "Personal repeaters",
+      "public_key": "ABE3391EAE657B7BF0C6C18DFCB4D577B7F1BB4C0F5C118FC3671D84229238F4"
+    },
+    {
+      "name": "4G1IYM_Navotas",
+      "visibility": "Public",
+      "category": "Personal repeaters",
+      "public_key": "ABE631DBF727F64FBB1B68FC2B120EBA264A1BCBD3F6384BF5BBBA7158F81B7E"
+    },
+    {
+      "name": "4G1IYM_CGC Caloocan",
+      "visibility": "Public",
+      "category": "Personal repeaters",
+      "public_key": "ABE532A6A29274B9AE7CA0DE4F9F7AFF23931C24D9F1E988B61108C1F470890F"
+    },
+    {
+      "name": "4G1IYM_BGC",
+      "visibility": "Public",
+      "category": "Personal repeaters",
+      "public_key": "ABE79921559A8FF46D0CF519015084F8BC321F10721589B74BAB4B8B92F787AB"
+    },
+    {
+      "name": "4G1IYM_PMCI",
+      "visibility": "Public",
+      "category": "Personal repeaters",
+      "public_key": "ABEF8ED093F529BBC78BC3D6DE6CB272779E15814B312016D71E5B85A9913091"
+    }
+  ]
+}

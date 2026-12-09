@@ -623,8 +623,7 @@
     </div>
     <nav class="nav-switcher" aria-label="Guide pages">
       <a class="nav-pill active" href="index.html">Idiot's Guide</a>
-      <a class="nav-pill" href="deep-dive.html">Deep Dive</a>
-      <a class="nav-pill" href="repeaters.html">4G1IYM Repeaters</a>
+      <a class="nav-pill" href="deep-dive.html">Deep Dive →</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme">🌙 Theme</button>
@@ -637,10 +636,9 @@
       <strong>MeshCore PH Docs</strong>
       <button class="icon-btn" id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
-      <a class="btn btn-primary" style="justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
-      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive</a>
-      <a class="btn btn-secondary" style="justify-content:center;padding:8px;" href="repeaters.html">4G1IYM Repeaters</a>
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <a class="btn btn-primary" style="flex:1;justify-content:center;padding:8px;" href="index.html">Idiot's Guide</a>
+      <a class="btn btn-secondary" style="flex:1;justify-content:center;padding:8px;" href="deep-dive.html">Deep Dive →</a>
     </div>
     <p class="toc-title">On This Page</p>
     <ul class="toc-list" id="mobileToc"></ul>
@@ -738,8 +736,8 @@
         </div>
 
         <div class="callout callout-danger">
-          <div class="callout-title">⚠️ Watch Out: Do NOT Use the US Preset or 868 MHz Boards</div>
-          Many YouTube tutorials show the USA preset (<code>910.525 MHz / 62.5 kHz / SF7</code>). That frequency sits <strong>outside</strong> the Philippine 915–918 MHz license-free band and will not hear Philippine nodes. When buying hardware online, always order the <strong>915 MHz</strong> version—never the European <strong>868 MHz</strong> board.
+          <div class="callout-title">⚠️ Watch Out: Do NOT Use the US Preset, 868 MHz Boards, or Exceed 250 mW</div>
+          Many YouTube tutorials show the USA preset (<code>910.525 MHz / 62.5 kHz / SF7</code>). That frequency sits <strong>outside</strong> the Philippine 915–918 MHz license-free band and will not hear Philippine nodes. Stay within the <strong>250 mW</strong> maximum output (<code>23.98 dBm</code>, or <code>~24 dBm</code>). When buying hardware online, always order the <strong>915 MHz</strong> version—never the European <strong>868 MHz</strong> board.
         </div>
       </section>
 
@@ -1124,7 +1122,7 @@
       <!-- Level Up Bridge -->
       <section id="level-up">
         <h2>Ready to Level Up? Open the Technical Deep Dive</h2>
-        <p>Once your Companion node is running, jump straight into the 6 interactive engineering tools on the companion Deep Dive page or browse the 4G1IYM repeater directory:</p>
+        <p>Once your Companion node is running, jump straight into any of the 6 interactive engineering tools on the companion page:</p>
         <div class="bridge-grid">
           <a class="bridge-card" href="deep-dive.html#packet-builder">
             <strong>📦 v1 Packet Builder →</strong>
@@ -1133,6 +1131,10 @@
           <a class="bridge-card" href="deep-dive.html#path-hashing">
             <strong>#️⃣ 2-Byte Path Hash Calc →</strong>
             <p>Model Birthday Paradox collision odds in dense Metro Manila repeater networks.</p>
+          </a>
+          <a class="bridge-card" href="deep-dive.html#prefix-matrix">
+            <strong>🟦 1/2/3-Byte Prefix Matrix →</strong>
+            <p>Interactive 16×16 hex occupancy grid pre-loaded with your PH Personal Repeaters (<code>repeaters.json</code>).</p>
           </a>
           <a class="bridge-card" href="deep-dive.html#rf-comparator">
             <strong>📶 915.075 MHz RF &amp; Airtime →</strong>
@@ -1146,20 +1148,25 @@
             <strong>🔋 Monsoon Solar Sizing →</strong>
             <p>Calculate nRF52840 vs ESP32-S3 autonomy across overcast Habagat weeks.</p>
           </a>
-          <a class="bridge-card" href="deep-dive.html#demo">
-            <strong>🗺️ Signal-Hopping Map →</strong>
-            <p>Step through channel floods, private routing + ACK, room servers, and MeshBot recovery across NCR &amp; Rizal.</p>
-          </a>
-          <a class="bridge-card" href="repeaters.html">
-            <strong>📡 4G1IYM Repeaters →</strong>
-            <p>Directory of 4G1IYM-operated nodes: Navotas, MalCal, PMCI, and CGC Caloocan.</p>
-          </a>
+        </div>
+      </section>
+
+      <!-- GitHub Pages Deploy -->
+      <section id="github-pages">
+        <h2>Publish This Site on GitHub Pages (Zero Build)</h2>
+        <div class="card">
+          <ol style="margin:0;padding-left:20px;color:var(--text-muted);">
+            <li>Create a new public repository on GitHub (for example, <code>meshcore-ph-guide</code>).</li>
+            <li>Upload <code>index.html</code>, <code>deep-dive.html</code>, and <code>repeaters.json</code> directly to the repository root (edit <code>repeaters.json</code> anytime on GitHub to add new repeaters).</li>
+            <li>Open <strong>Settings → Pages</strong>, set Source to <strong>Deploy from a branch</strong>, pick <code>main</code> and <code>/(root)</code>, then click <strong>Save</strong>.</li>
+            <li>In ~60 seconds, your two-page interactive site will be live at <code>https://&lt;username&gt;.github.io/meshcore-ph-guide/</code>.</li>
+          </ol>
         </div>
       </section>
 
       <footer>
         <span>MeshCore Philippines Community Guide • 915.075 MHz (NTC 915–918 MHz ISM)</span>
-        <span>Built from NoDak Mesh, Colorado Mesh Wiki, APRSPH MESH &amp; MeshCore Docs • <a href="deep-dive.html">Deep Dive</a> • <a href="repeaters.html">4G1IYM Repeaters</a></span>
+        <span>Built from NoDak Mesh, Colorado Mesh Wiki &amp; MeshCore Official Docs • <a href="deep-dive.html">Deep Dive →</a></span>
       </footer>
     </main>
   </div>
