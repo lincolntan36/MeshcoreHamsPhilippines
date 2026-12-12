@@ -1,22 +1,22 @@
 {
   "network": "MeshCore Philippines (915.075 MHz)",
-  "updated": "2026-12-09",
+  "updated": "2026-12-12",
   "repeaters": [
     {
       "name": "4G1IYM_MalCal",
       "visibility": "Public",
       "category": "Personal repeaters",
-      "public_key": "ABE3391EAE657B7BF0C6C18DFCB4D577B7F1BB4C0F5C118FC3671D84229238F4",
-      "location": "",
-      "antenna_height": "",
-      "hardware_model": ""
+      "public_key": "1ABE29C2036D5D2A0C36DFABD6DB320E7687A25533EAA962D1FD995A22152BAA",
+      "location": "14.664914224492975, 120.99176414893375",
+      "antenna_height": "20m",
+      "hardware_model": "Heltec V4"
     },
     {
       "name": "4G1IYM_Navotas",
       "visibility": "Public",
       "category": "Personal repeaters",
-      "public_key": "ABE631DBF727F64FBB1B68FC2B120EBA264A1BCBD3F6384BF5BBBA7158F81B7E",
-      "location": "",
+      "public_key": "2ABEB0A38D5ECF62FBD9E1E4E2D0AFD770D6DC154112E4E3A72B5870BE65979D",
+      "location": "14.640617984517016, 120.95863172682367",
       "antenna_height": "",
       "hardware_model": ""
     },
@@ -24,8 +24,8 @@
       "name": "4G1IYM_CGC Caloocan",
       "visibility": "Public",
       "category": "Personal repeaters",
-      "public_key": "ABE532A6A29274B9AE7CA0DE4F9F7AFF23931C24D9F1E988B61108C1F470890F",
-      "location": "",
+      "public_key": "3ABE62FD87222917C6E6A3E032DF68D69FA4414AB4858C23A78AF619540D01B3",
+      "location": "14.642488535194916, 120.98228982709628",
       "antenna_height": "",
       "hardware_model": ""
     },
@@ -33,8 +33,8 @@
       "name": "4G1IYM_BGC",
       "visibility": "Public",
       "category": "Personal repeaters",
-      "public_key": "ABE79921559A8FF46D0CF519015084F8BC321F10721589B74BAB4B8B92F787AB",
-      "location": "",
+      "public_key": "4ABE58DF4406DF4B7974B82951102267EE1E1C2C9C7F058DDDCEC742748EC51E",
+      "location": "14.5588873128957, 121.05758940461747",
       "antenna_height": "",
       "hardware_model": ""
     },
@@ -42,8 +42,26 @@
       "name": "4G1IYM_PMCI",
       "visibility": "Public",
       "category": "Personal repeaters",
-      "public_key": "ABEF8ED093F529BBC78BC3D6DE6CB272779E15814B312016D71E5B85A9913091",
-      "location": "",
+      "public_key": "5ABE13EF8774155A28B9CFAB9BE9FF18BB20C02CA2DED53E3193BAA10D7528B2",
+      "location": "14.65723719958122, 120.95792785926092",
+      "antenna_height": "",
+      "hardware_model": ""
+    }
+    {
+      "name": "4G1IYM_CGC Makati",
+      "visibility": "Public",
+      "category": "Planned",
+      "public_key": "6ABEFD01A6548A55DF4CBF257177B20C3785A43D117F66DEF12BCE259C6526E6",
+      "location": "14.56147445050037, 121.0053905037504",
+      "antenna_height": "",
+      "hardware_model": ""
+    }
+    {
+      "name": "4G1IYM_CDAG",
+      "visibility": "Public",
+      "category": "Planned",
+      "public_key": "7ABE06D749FB9A83004BAABC1F2C9B9CFA5E3D2BE4588DC3EAA78F98356E5E8D",
+      "location": "14.605068161444787, 120.97626465799414",
       "antenna_height": "",
       "hardware_model": ""
     }
