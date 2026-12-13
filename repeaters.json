@@ -64,6 +64,25 @@
       "location": "14.605068161444787, 120.97626465799414",
       "antenna_height": "",
       "hardware_model": ""
+    },
+    {
+      "name": "4G1IYM_BGC_2",
+      "visibility": "Public",
+      "category": "Planned",
+      "public_key": "8ABE8D37647E25E6277CF565899FEA755B1EC868FB30372FE5F2480629DC83D6",
+      "location": "14.546740465504312, 121.05482552801692",
+      "antenna_height": "",
+      "hardware_model": ""
+    },
+    {
+      "name": "4G1IYM_RCME",
+      "visibility": "Public",
+      "category": "Planned",
+      "public_key": "9ABE7C306A1D9DA53B8D8F71985D1051080DB835AE6702650A8DE9F9459FDE53",
+      "location": "14.605068161444787, 120.97626465799414",
+      "antenna_height": "",
+      "hardware_model": ""
+    }
     }
   ]
 }
